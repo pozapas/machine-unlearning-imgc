@@ -30,11 +30,11 @@
 [data-theme="dark"] {
   --paper: #0d1628;
   --paper-2: #13203a;
-  --ink: #e7ecf3;
-  --ink-2: #a7b3c6;          /* 8:1 on navy */
+  --ink: #f7f9fc;
+  --ink-2: #d3dbe8;          /* 8:1 on navy */
   --hair: #24324d;
   --hair-2: #3a4a68;
-  --focus: #e7ecf3;
+  --focus: #f7f9fc;
   --t-exact: #2b8fd6;
   --t-exact-edge: #67b3ea;
   --t-cert: #13b386;
@@ -222,10 +222,11 @@ table.list { width: 100%; border-collapse: collapse; font-family: var(--sans); f
 
 /* Figures */
 .figrow { display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(20px, 3vw, 48px); margin-top: 48px; }
-.fig { margin: 0; }
-.fig button { display: block; width: 100%; padding: 12px; background: #fff; border: 1px solid var(--hair); cursor: zoom-in; }
+/* Paired figures share one row for the panels and one for the captions, so panels are equally tall and captions start level. */
+.fig { margin: 0; display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 12px; }
+.fig button { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 12px; background: #fff; border: 1px solid var(--hair); cursor: zoom-in; }
 .fig img { display: block; width: 100%; height: auto; }
-.fig figcaption { font-family: var(--sans); font-size: .9rem; color: var(--ink-2); margin-top: 10px; }
+.fig figcaption { font-family: var(--sans); font-size: .95rem; color: var(--ink-2); margin: 0; }
 .fig figcaption b { color: var(--ink); font-weight: 600; }
 
 /* Case study */
