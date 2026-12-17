@@ -203,8 +203,9 @@
       return { key: v, label: label(v), items: list.filter(function (s) { return get(s) === v; }).sort(byTierYear) };
     }).filter(function (g) { return g.items.length; });
   }
-  function withCounts(g) { g.forEach(function (x) { x.count = x.items.length + ""; x.sub = formalOf(x.items) + " formal"; }); return g; }
-  function nomethBand() { return { label: NOMETH_LABEL, count: String(nometh.length), items: nometh.slice().sort(byTierYear) }; }
+  function withCounts(g) { g.forEach(function (x) { x.count = formalOf(x.items) + " of " + x.items.length + " formal"; }); return g; }
+  function nomethBand() { return { label: NOMETH_LABEL, count: plural(nometh.length, "study", "studies"), items: nometh.slice().sort(byTierYear) }; }
+  function recFirst(a, b) { return (b.ver[REC] - a.ver[REC]) || byTierYear(a, b); }
 
   function makeStage(cfg) {
     var S = { field: cfg.field, marks: cfg.marks, labels: cfg.labels, tip: cfg.tip, scenes: cfg.scenes,
@@ -482,8 +483,10 @@
         groups: [{ label: "", items: STUDIES.slice().sort(byTierYear) }] };
     },
     ladder: function () {
-      var g = groupsBy(methods, TIER_ORDER.slice(0, -1), function (s) { return s.tier; }, function (v) { return TIER_LABEL[v]; });
-      g.forEach(function (x) { x.count = x.items.length + ""; });
+      var g = TIER_ORDER.slice(0, -1).map(function (v) {
+        var it = methods.filter(function (s) { return s.tier === v; }).sort(byTierYear);
+        return { key: v, label: TIER_LABEL[v], count: it.length ? plural(it.length, "study", "studies") : "none coded", items: it };
+      });
       return { title: methods.length + " method studies by the strongest guarantee they reach", kind: "rows", groups: g, band: nomethBand() };
     },
     context: function () {
@@ -497,8 +500,8 @@
     recovery: function () {
       return { title: "Solid squares test whether forgotten content comes back", kind: "rows",
         dim: function (s) { return s.ver[REC] !== 1; },
-        groups: [{ label: "Propose a method", count: recOf(methods) + " of " + methods.length, items: methods.slice().sort(byTierYear) },
-                 { label: NOMETH_LABEL, count: recOf(nometh) + " of " + nometh.length, items: nometh.slice().sort(byTierYear) }] };
+        groups: [{ label: "Propose a method", count: recOf(methods) + " of " + methods.length + " test recovery", items: methods.slice().sort(recFirst) },
+                 { label: NOMETH_LABEL, count: recOf(nometh) + " of " + nometh.length + " test recovery", items: nometh.slice().sort(recFirst) }] };
     }
   };
   var stageEl = $("#stage");
@@ -1186,6 +1189,8 @@
     if (btn) btn.setAttribute("aria-pressed", "true");
   }
   onReveal($("#matrixWrap"));
+  /* start with this paper's guarantee-axis cell so the panel is never empty */
+  showCell(SV.surveys.length - 1, 6);
   var sgrid = $("#sgrid"), hlCol = null;
   function colHl(j) {
     if (hlCol === j) return;

@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=8">
+<link rel="stylesheet" href="assets/css/style.css?v=9">
 <script>
   (function () {
     var t = null;
@@ -81,7 +81,7 @@
         <p class="lede hero-in" style="--i:3">We coded <span class="num" data-count="132">132</span> machine unlearning studies on four axes and kept the quotation behind every code.</p>
         <div class="actions hero-in" style="--i:4">
           <a class="btn btn-primary" href="#corpus">Explore the corpus<svg aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-          <a class="btn btn-ghost" href="#framework">Read the abstract</a>
+          <a class="btn btn-ghost" href="#abstract">Read the abstract</a>
         </div>
         <p class="authors hero-in" style="--i:5">Gaurab Chhetri, Shamyo Brotee, Amir Rafe, Anandi Dutta, and Subasish Das<span>Texas State University, San Marcos, Texas, USA</span></p>
       </div>
@@ -138,7 +138,10 @@
   <!-- ============ Framework ============ -->
   <section class="sec sec-framework" id="framework">
     <div class="wrap">
-      <h2 class="split">Four questions for every unlearning claim</h2>
+      <div class="sec-head">
+        <h2 class="split">Four questions for every unlearning claim</h2>
+        <p class="lead reveal">IMGC asks what is removed, how the model is changed, what is proved or measured about the result, and where the method operates. The bars count the coded corpus on each axis.</p>
+      </div>
       <div class="axes" id="axes" aria-label="The four IMGC axes in the coded corpus"></div>
       <div class="abs-grid" id="abstract">
         <div>
@@ -156,7 +159,7 @@
   <!-- ============ Corpus explorer ============ -->
   <section class="sec sec-corpus" id="corpus">
     <div class="wrap">
-      <div class="corpus-head">
+      <div class="sec-head">
         <h2 class="split">The corpus, one square per study</h2>
         <p class="lead reveal">Group, highlight or search the 132 coded studies. Open any study to read the quotation and location behind each of its codes.</p>
       </div>
@@ -212,8 +215,10 @@
     <div class="wrap">
       <div class="classify-grid">
         <div class="classify-intro">
+          <div class="sec-head">
           <h2 class="split">Classify a claim</h2>
           <p class="lead reveal">The guarantee tier follows a decision tree that stops at the first rule that applies. Take an unlearning method you know and answer the rules in order.</p>
+          </div>
           <div class="tree-notes reveal" id="treeNotes"></div>
         </div>
         <div class="wizard reveal" id="wizard">
@@ -228,8 +233,10 @@
   <!-- ============ Case study ============ -->
   <section class="sec sec-case" id="case">
     <div class="wrap">
-      <h2 class="split">An audit, in public</h2>
-      <p class="lead reveal" data-text="caseIntro"></p>
+      <div class="sec-head">
+        <h2 class="split">An audit, in public</h2>
+        <p class="lead reveal" data-text="caseIntro"></p>
+      </div>
       <div class="desk">
         <article class="dossier" id="dossier" aria-label="Audit file"></article>
         <div class="desk-side">
@@ -244,7 +251,7 @@
   <section class="sec sec-stress" id="stress">
     <div class="stress-pin" id="stressPin">
       <div class="wrap">
-        <div class="stress-head">
+        <div class="sec-head">
           <h2 class="split">Stress breaks claims</h2>
           <div class="lead reveal" data-text="conflictIntro"></div>
         </div>
@@ -262,7 +269,7 @@
   <!-- ============ Figures ============ -->
   <section class="sec sec-figures" id="figures">
     <div class="wrap fig-head">
-      <h2 class="split">Figures from the paper</h2>
+      <div class="sec-head"><h2 class="split">Figures from the paper</h2><p class="lead reveal">All six figures as printed. Drag or use the arrows to move through them, and select one to enlarge it.</p></div>
       <div class="gal-nav">
         <button type="button" class="iconbtn" id="galPrev" aria-label="Previous figure"><svg aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
         <button type="button" class="iconbtn" id="galNext" aria-label="Next figure"><svg aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
@@ -274,8 +281,10 @@
   <!-- ============ Surveys ============ -->
   <section class="sec sec-surveys" id="surveys">
     <div class="wrap">
+      <div class="sec-head">
       <h2 class="split">Fifteen surveys, thirteen criteria</h2>
       <p class="lead reveal">Each criterion is coded full, partial or absent from the survey's own text under written rules. Select a cell to read the quotation and location, or the terms searched for an absent code. The table records how the surveys differ and does not rank them.</p>
+      </div>
       <div class="survey-grid">
         <div class="matrix-col">
           <div class="matrix-wrap" id="matrixWrap"><table class="matrix" id="sgrid"></table></div>
@@ -367,6 +376,6 @@
 <script src="data/studies.js"></script>
 <script src="data/surveys.js"></script>
 <script src="data/paper.js"></script>
-<script src="assets/js/main.js?v=8"></script>
+<script src="assets/js/main.js?v=9"></script>
 </body>
 </html>
