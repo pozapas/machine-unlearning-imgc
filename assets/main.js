@@ -215,91 +215,125 @@
   var scene = "hero";
   var geom = {};
 
-  function fitRows(groups, band, W, H, labW) {
-    var areaW = W - labW;
-    var all = band ? groups.concat([band]) : groups;
-    var best = null;
-    for (var s = 26; s >= 3; s -= 0.5) {
-      var g = Math.max(2, Math.round(s * 0.28));
-      var per = Math.max(1, Math.floor((areaW + g) / (s + g)));
-      var rowGap = Math.max(6, Math.min(14, s * 0.7));
-      var minH = labelLineH * (all.length > 8 ? 1 : 2);
-      var h = 0;
-      all.forEach(function (x, i) {
-        var rows = Math.ceil(x.items.length / per);
-        h += Math.max(rows * (s + g) - g, minH) + (i ? rowGap : 0);
-      });
-      if (band) h += 14;
-      if (h <= H) { best = { s: s, g: g, per: per, rowGap: rowGap, minH: minH }; break; }
-    }
-    return best || { s: 3, g: 2, per: Math.floor(areaW / 5), rowGap: 4, minH: 12 };
+  /* ---- label metrics: label size follows the stage width ---- */
+  var mctx = document.createElement("canvas").getContext("2d");
+  var SANS = getComputedStyle(document.body).getPropertyValue("--sans") || "sans-serif";
+  function tw(text, px, weight) { mctx.font = (weight || 400) + " " + px + "px " + SANS; return mctx.measureText(text).width; }
+  function labHtml(grp, extra, cls, style) {
+    return '<div class="lab' + (cls ? " " + cls : "") + '" style="' + style + '"><b>' + esc(grp.label) + '</b><span class="n">' +
+      esc(grp.count) + (extra && grp.sub ? ", " + esc(grp.sub) : "") + "</span></div>";
   }
-  var labelLineH = 15;
+  function countText(grp, extra) { return grp.count + (extra && grp.sub ? ", " + grp.sub : ""); }
 
   function layout(name, animate) {
     scene = name;
     var sc = SCENES[name]();
+    var stageEl = $("#stage");
+    stageEl.classList.toggle("is-hero", sc.kind === "field");
+    $("#stageTitle").textContent = sc.title;
+    if (sc.kind === "cols") {
+      /* the four contexts of the paper's sentence first, the two small ones last */
+      sc.groups = sc.groups.filter(function (g) { return g.items.length > 3; }).concat(sc.groups.filter(function (g) { return g.items.length <= 3; }));
+    }
     var W = field.clientWidth, H = field.clientHeight;
     var labels = [], pos = {}, ord = [];
     if (!animate) marksEl.parentNode.classList.add("no-anim");
-    $("#stageTitle").textContent = sc.title;
     var narrow = W < 480;
+    var lf = Math.max(12, Math.min(16, Math.round(9 + W / 110)));
+    var lh = Math.round(lf * 1.3), nf = Math.round(lf * 0.88);
+    labelsEl.style.setProperty("--lf", lf + "px");
+    labelsEl.style.setProperty("--nf", nf + "px");
+    var heroDone = false;
 
     if (sc.kind === "field") {
+      /* the hero: caption, field and legend composed as one block */
       var items = sc.groups[0].items, n = items.length;
-      /* one field of n squares with the stage's own proportions */
-      var unit = 32;
-      var cols = Math.max(6, Math.min(Math.floor(W / unit), Math.ceil(n / 5)));
-      var rowsN = Math.ceil(n / cols);
-      unit = Math.min(W / cols, (H * 0.8) / rowsN, 32);
-      var best = { s: Math.max(4, unit * 0.74), g: unit * 0.26 };
-      var blockW = cols * unit - best.g;
-      var x0 = 0, y0 = Math.max(0, (H - (rowsN * unit - best.g)) / 2);
+      labelsEl.innerHTML = '<p class="hero-cap">' + esc(sc.title) + '</p><ul class="legend hero-legend">' + $("#legend").innerHTML + "</ul>";
+      var capEl = $(".hero-cap", labelsEl), legEl = $(".hero-legend", labelsEl);
+      var capH = capEl.offsetHeight + 14;
+      var bestU = 0, bestC = 12, bestR = 0;
+      for (var c = 6; c <= 40; c++) {
+        var r = Math.ceil(n / c);
+        legEl.style.width = "auto";
+        var u = Math.min(44, W / c, (H - capH - 80) / r, (H * 0.62) / r);
+        var ratio = (c * u) / (r * u);
+        if (u > bestU + 0.25 || (Math.abs(u - bestU) <= 0.25 && Math.abs(ratio - 1.55) < Math.abs((bestC / bestR) - 1.55))) { bestU = u; bestC = c; bestR = r; }
+      }
+      var unit = bestU, gap = Math.max(2, unit * 0.22), sq = unit - gap;
+      var blockW = bestC * unit - gap, blockH = bestR * unit - gap;
+      legEl.style.width = Math.max(blockW, Math.min(W, 260)) + "px";
+      var legH = legEl.offsetHeight;
+      var total = capH + blockH + 18 + legH;
+      var y0 = Math.max(0, Math.round((H - total) / 2));
+      capEl.style.top = y0 + "px";
+      legEl.style.top = (y0 + capH + blockH + 18) + "px";
       items.forEach(function (st, i) {
-        pos[st.id] = { x: x0 + (i % cols) * unit, y: y0 + Math.floor(i / cols) * unit, s: best.s, d: (i % cols) * 6 + Math.floor(i / cols) * 4 };
+        pos[st.id] = { x: (i % bestC) * unit, y: y0 + capH + Math.floor(i / bestC) * unit, s: sq, d: (i % bestC) * 6 + Math.floor(i / bestC) * 4 };
         ord.push(st.id);
       });
-      void blockW;
+      heroDone = true;
     } else if (sc.kind === "cols" && !narrow) {
-      var G = sc.groups.length, colGap = Math.max(10, W * 0.025);
-      var cw = (W - colGap * (G - 1)) / G;
-      var labH = 44, bandLabH = 22;
+      /* contexts in the order of the paper's sentence; the two contexts with
+         fewer than four method studies share one narrow column at the end */
+      var big = sc.groups.filter(function (g) { return g.items.length > 3; });
+      var small = sc.groups.filter(function (g) { return g.items.length <= 3; });
+      var colGap = Math.max(14, W * 0.03);
+      var nameMax = function (gs) { return Math.max.apply(null, gs.map(function (g) { return Math.max(tw(g.label, lf, 600), tw(countText(g, true), nf)); })); };
+      var pairW = small.length ? Math.ceil(nameMax(small)) + 2 : 0;
+      var cw = (W - pairW - colGap * (big.length - (small.length ? 0 : 1))) / big.length;
+      var labH = 2 * lh + 8, bandLabH = lh + 8;
       var fit = null;
-      for (var s2 = 26; s2 >= 3; s2 -= 0.5) {
-        var g2 = Math.max(2, Math.round(s2 * 0.28));
-        var k = Math.max(1, Math.floor((cw + g2) / (s2 + g2)));
-        var colH = Math.max.apply(null, sc.groups.map(function (x) { return Math.ceil(x.items.length / k) * (s2 + g2) - g2; }));
-        var kb = Math.max(1, Math.floor((W + g2) / (s2 + g2)));
-        var bandH = Math.ceil(sc.band.items.length / kb) * (s2 + g2) - g2;
-        if (labH + colH + 28 + bandLabH + bandH <= H) { fit = { s: s2, g: g2, k: k, kb: kb, colH: colH }; break; }
+      for (var s2 = 28; s2 >= 3; s2 -= 0.5) {
+        var g2 = Math.max(2, Math.round(s2 * 0.26)), st = s2 + g2;
+        var k = Math.max(1, Math.floor((cw + g2) / st));
+        var colH = Math.max.apply(null, big.map(function (x) { return Math.ceil(x.items.length / k) * st - g2; }));
+        var kp = Math.max(1, Math.floor((pairW + g2) / st));
+        var pairH = 0;
+        small.forEach(function (x, i) { pairH += (i ? 2 * lh + 10 : 0) + Math.ceil(x.items.length / kp) * st - g2 + (i ? 0 : 12); });
+        var kb = Math.max(1, Math.floor((W + g2) / st));
+        var bandH = Math.ceil(sc.band.items.length / kb) * st - g2;
+        if (labH + Math.max(colH, pairH) + 30 + bandLabH + bandH <= H) { fit = { s: s2, g: g2, k: k, kp: kp, kb: kb, colH: Math.max(colH, pairH) }; break; }
       }
-      fit = fit || { s: 3, g: 2, k: 8, kb: 60, colH: 100 };
+      fit = fit || { s: 3, g: 2, k: 8, kp: 2, kb: 60, colH: 100 };
       var step = fit.s + fit.g, di = 0;
-      sc.groups.forEach(function (grp, gi) {
+      big.forEach(function (grp, gi) {
         var cx = gi * (cw + colGap);
-        labels.push('<div class="lab" style="left:' + cx + "px;top:0;width:" + cw + 'px;white-space:normal">' + esc(grp.label) +
-          '<span class="n">' + esc(grp.count) + (grp.sub ? ", " + esc(grp.sub) : "") + "</span></div>");
+        labels.push(labHtml(grp, true, "", "left:" + cx + "px;top:0;width:" + cw + "px"));
         grp.items.forEach(function (st, i) {
           pos[st.id] = { x: cx + (i % fit.k) * step, y: labH + Math.floor(i / fit.k) * step, s: fit.s, d: Math.min(500, (di++) * 3) };
           ord.push(st.id);
         });
       });
-      var by = labH + fit.colH + 18;
+      if (small.length) {
+        var px0 = W - pairW, py = 0;
+        small.forEach(function (grp, i) {
+          if (i) labels.push('<div class="colline" style="left:' + px0 + "px;top:" + (py - 6) + "px;width:" + pairW + 'px"></div>');
+          labels.push(labHtml(grp, true, "", "left:" + px0 + "px;top:" + py + "px;width:" + pairW + "px"));
+          py += labH;
+          grp.items.forEach(function (st, j) {
+            pos[st.id] = { x: px0 + (j % fit.kp) * step, y: py + Math.floor(j / fit.kp) * step, s: fit.s, d: Math.min(500, (di++) * 3) };
+            ord.push(st.id);
+          });
+          py += Math.ceil(grp.items.length / fit.kp) * step - fit.g + 22;
+        });
+      }
+      var by = labH + fit.colH + 20;
       labels.push('<div class="rule" style="left:0;width:' + W + "px;top:" + by + 'px"></div>');
-      labels.push('<div class="lab compact" style="left:0;top:' + (by + 6) + 'px">' + esc(sc.band.label) + '<span class="n">' + esc(sc.band.count) + "</span></div>");
+      labels.push(labHtml(sc.band, false, "inline", "left:0;top:" + (by + 8) + "px"));
       sc.band.items.forEach(function (st, i) {
-        pos[st.id] = { x: (i % fit.kb) * step, y: by + 6 + bandLabH + Math.floor(i / fit.kb) * step, s: fit.s, d: Math.min(500, (di++) * 3) };
+        pos[st.id] = { x: (i % fit.kb) * step, y: by + 8 + bandLabH + Math.floor(i / fit.kb) * step, s: fit.s, d: Math.min(500, (di++) * 3) };
         ord.push(st.id);
       });
     } else if (narrow) {
-      /* phone: a one-line label above each group's marks */
+      /* phone: a label line above each group's marks */
       var all = sc.band ? sc.groups.concat([sc.band]) : sc.groups;
-      var LH = 15, fitN = null;
-      for (var s3 = 22; s3 >= 3; s3 -= 0.5) {
+      var lines = all.map(function (g) { return tw(g.label + "  " + g.count, lf, 600) > W ? 2 : 1; });
+      var fitN = null;
+      for (var s3 = 24; s3 >= 3; s3 -= 0.5) {
         var g3 = Math.max(1.5, Math.round(s3 * 0.25)), per3 = Math.max(1, Math.floor((W + g3) / (s3 + g3)));
-        var gap3 = Math.min(10, s3 * 0.6), h3 = 0;
-        all.forEach(function (x, i) { h3 += LH + Math.ceil(x.items.length / per3) * (s3 + g3) - g3 + (i ? gap3 : 0); });
-        if (sc.band) h3 += 8;
+        var gap3 = Math.min(12, s3 * 0.7), h3 = 0;
+        all.forEach(function (x, i) { h3 += lines[i] * lh + 3 + Math.ceil(x.items.length / per3) * (s3 + g3) - g3 + (i ? gap3 : 0); });
+        if (sc.band) h3 += 10;
         if (h3 <= H) { fitN = { s: s3, g: g3, per: per3, gap: gap3 }; break; }
       }
       fitN = fitN || { s: 3, g: 1.5, per: Math.floor(W / 4.5), gap: 3 };
@@ -308,10 +342,10 @@
         if (gi) yN += fitN.gap;
         if (sc.band && grp === sc.band) {
           labels.push('<div class="rule" style="left:0;width:' + W + "px;top:" + (yN + 2) + 'px"></div>');
-          yN += 8;
+          yN += 10;
         }
-        labels.push('<div class="lab compact" style="left:0;top:' + yN + 'px">' + esc(grp.label) + '<span class="n">' + esc(grp.count) + "</span></div>");
-        yN += LH;
+        labels.push(labHtml(grp, false, "inline", "left:0;top:" + yN + "px;width:" + W + "px"));
+        yN += lines[gi] * lh + 3;
         grp.items.forEach(function (stu, i) {
           pos[stu.id] = { x: (i % fitN.per) * stN, y: yN + Math.floor(i / fitN.per) * stN, s: fitN.s, d: Math.min(500, (dN++) * 3) };
           ord.push(stu.id);
@@ -319,37 +353,46 @@
         yN += Math.ceil(grp.items.length / fitN.per) * stN - fitN.g;
       });
     } else {
-      /* rows: label column on the left, marks flowing right */
+      /* rows: label column on the left (name, then count), marks flowing right */
       var groups = sc.groups, band = sc.band;
-      var labW = Math.min(narrow ? 118 : 200, Math.max(96, W * (narrow ? 0.34 : 0.3)));
-      var f = fitRows(groups, band, W, H, labW);
+      var allR = band ? groups.concat([band]) : groups;
+      var want = Math.max.apply(null, allR.map(function (g) { return Math.max(tw(g.label, lf, 600), tw(countText(g, true), nf)); }));
+      var labW = Math.ceil(Math.min(W * 0.42, want + 20));
+      var nameLines = allR.map(function (g) { return tw(g.label, lf, 600) > labW - 20 ? 2 : 1; });
+      var areaW = W - labW, f = null;
+      for (var s = 28; s >= 3; s -= 0.5) {
+        var g = Math.max(2, Math.round(s * 0.26)), per = Math.max(1, Math.floor((areaW + g) / (s + g)));
+        var rowGap = Math.max(8, Math.min(16, s * 0.7)), h = 0;
+        allR.forEach(function (x, i) { h += Math.max(Math.ceil(x.items.length / per) * (s + g) - g, (nameLines[i] + 1) * lh) + (i ? rowGap : 0); });
+        if (band) h += 14;
+        if (h <= H) { f = { s: s, g: g, per: per, rowGap: rowGap }; break; }
+      }
+      f = f || { s: 3, g: 2, per: Math.floor(areaW / 5), rowGap: 4 };
       var st2 = f.s + f.g, y = 0, d = 0;
-      var compact = (band ? groups.length + 1 : groups.length) > 8;
-      var place = function (grp, top) {
-        labels.push('<div class="lab' + (compact ? " compact" : "") + '" style="left:0;top:' + top + "px;width:" + (labW - 10) + 'px;white-space:normal">' + esc(grp.label) +
-          '<span class="n">' + esc(grp.count) + (grp.sub && !compact ? ", " + esc(grp.sub) : "") + "</span></div>");
-        grp.items.forEach(function (stu, i) {
-          pos[stu.id] = { x: labW + (i % f.per) * st2, y: top + 1 + Math.floor(i / f.per) * st2, s: f.s, d: Math.min(500, (d++) * 3) };
+      var place = function (grp, top, i) {
+        labels.push(labHtml(grp, true, "", "left:0;top:" + (top - 2) + "px;width:" + (labW - 14) + "px"));
+        grp.items.forEach(function (stu, j) {
+          pos[stu.id] = { x: labW + (j % f.per) * st2, y: top + Math.floor(j / f.per) * st2, s: f.s, d: Math.min(500, (d++) * 3) };
           ord.push(stu.id);
         });
-        return Math.max(Math.ceil(grp.items.length / f.per) * st2 - f.g, f.minH);
+        return Math.max(Math.ceil(grp.items.length / f.per) * st2 - f.g, (nameLines[i] + 1) * lh);
       };
-      groups.forEach(function (grp, i) { if (i) y += f.rowGap; y += place(grp, y); });
+      groups.forEach(function (grp, i) { if (i) y += f.rowGap; y += place(grp, y, i); });
       if (band) {
-        y += f.rowGap + 4;
+        y += f.rowGap + 2;
         labels.push('<div class="rule" style="left:0;width:' + W + "px;top:" + y + 'px"></div>');
-        y += 10;
-        y += place(band, y);
+        y += 12;
+        y += place(band, y, allR.length - 1);
       }
     }
 
     /* centre the figure vertically in the stage */
     var bottom = 0;
     STUDIES.forEach(function (st) { var p = pos[st.id]; bottom = Math.max(bottom, p.y + p.s); });
-    var off = sc.kind === "field" ? 0 : Math.max(0, Math.round((H - bottom) * 0.4));
+    var off = heroDone ? 0 : Math.max(0, Math.round((H - bottom) * 0.4));
     if (off) STUDIES.forEach(function (st) { pos[st.id].y += off; });
     labelsEl.style.transform = "translateY(" + off + "px)";
-    labelsEl.innerHTML = labels.join("");
+    if (!heroDone) labelsEl.innerHTML = labels.join("");
     var dimFn = sc.dim || function () { return false; };
     STUDIES.forEach(function (st) {
       var p = pos[st.id], el = markOf[st.id];
@@ -654,9 +697,14 @@
       nd.classList.toggle("passed", i < asked && i !== reached);
       nd.classList.toggle("hit", i === reached);
       nd.classList.toggle("after", reached >= 0 && i > reached);
-      $$("button", nd).forEach(function (b) { b.disabled = reached >= 0 || i !== asked; });
+      $$("button", nd).forEach(function (b) {
+        b.disabled = reached >= 0 || i !== asked;
+        var sel = (b.hasAttribute("data-yes") && i === reached) || (b.hasAttribute("data-no") && i < asked && i !== reached);
+        b.classList.toggle("sel", sel);
+        b.setAttribute("aria-pressed", sel ? "true" : "false");
+      });
       var a = $("[data-ans]", nd);
-      a.textContent = i === reached ? (i === TREE_TIERS.length - 1 ? "Reached" : "Yes") : i < asked ? "No" : "";
+      a.textContent = i === reached && i === TREE_TIERS.length - 1 ? "Reached" : "";
     });
     $("#treeState").textContent = reached >= 0 ? "Tier reached: " + P.ladder[reached].tier : "Rule " + (asked + 1) + " of " + TREE_TIERS.length;
   }
