@@ -256,7 +256,11 @@ table.audit { width: 100%; border-collapse: collapse; font-size: .95rem; margin-
 .prow svg text { font-family: var(--sans); font-size: 11px; fill: var(--ink); }
 .prow svg .ax { stroke: var(--hair-2); stroke-width: 1; }
 .prow svg .axl { fill: var(--ink-2); }
-.prow svg .arrow { stroke: var(--ink); stroke-width: 1.5; }
+.prow svg .arrow { stroke: var(--t-appr); stroke-width: 2.5; stroke-linecap: round; }
+.prow svg .p-rep, .pairs-foot svg .p-rep { fill: var(--t-cert); stroke: var(--t-cert-edge); stroke-width: 1.5; }
+.prow svg .p-str, .pairs-foot svg .p-str { fill: var(--t-appr); stroke: var(--t-appr-edge); stroke-width: 1; }
+.prow svg .p-str2, .pairs-foot svg .p-str2 { fill: var(--t-exact); stroke: var(--t-exact-edge); stroke-width: 1.5; }
+.pairs-foot svg .ref { fill: var(--t-na); }
 .prow svg .ref { fill: var(--t-na); }
 .prow svg .open { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
 .prow svg .solid { fill: var(--ink); }
@@ -287,10 +291,17 @@ table.matrix { border-collapse: collapse; font-family: var(--sans); font-size: .
 .matrix tr.totals th, .matrix tr.totals td { font-size: .8rem; color: var(--ink-2); text-align: center; padding: 6px 2px; }
 .matrix tr.totals th.sv { text-align: left; }
 .cm { display: inline-block; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--ink); flex: none; }
-.cm.full { background: var(--ink); }
+.cm { border-color: var(--gc, var(--ink)); }
+.cm.full { background: var(--gc, var(--ink)); }
 .cm { position: relative; overflow: hidden; }
-.cm.partial::before { content: ""; position: absolute; inset: 0 50% 0 0; background: var(--ink); }
-.cm.absent { border-color: var(--ink-2); background: transparent; }
+.cm.partial::before { content: ""; position: absolute; inset: 0 50% 0 0; background: var(--gc, var(--ink)); }
+.cm.absent { border-color: var(--hair-2); background: transparent; }
+/* One colour per criterion group: settings, organization, evidence, method. */
+.cg0 { --gc: var(--t-exact); }
+.cg1 { --gc: var(--t-cert); }
+.cg2 { --gc: var(--t-appr); }
+.cg3 { --gc: var(--t-dp-deep, var(--t-dp)); }
+.matrix thead tr.grp th[class*="cg"] { border-bottom: 3px solid var(--gc); }
 .legend-codes { border-top: 0; padding-top: 0; margin-top: 12px; font-size: .88rem; }
 .cell-detail { margin-top: 18px; border-top: 1px solid var(--ink); padding-top: 14px; min-height: 80px; }
 .cell-detail h3 { margin-bottom: .1em; }

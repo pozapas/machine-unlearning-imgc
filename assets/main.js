@@ -748,9 +748,9 @@
      Conflicting evidence, drawn from the data of the paper's figure
      ===================================================================== */
   function sym(el, x, y, r) {
-    if (el === "reported") return '<circle class="open" cx="' + x + '" cy="' + y + '" r="' + r + '"/>';
-    if (el === "stress") return '<path class="solid" d="M' + x + " " + (y - r - 1.5) + "L" + (x + r + 1.5) + " " + y + "L" + x + " " + (y + r + 1.5) + "L" + (x - r - 1.5) + " " + y + 'Z"/>';
-    if (el === "stress2") return '<rect class="open" x="' + (x - r) + '" y="' + (y - r) + '" width="' + 2 * r + '" height="' + 2 * r + '"/>';
+    if (el === "reported") return '<circle class="p-rep" cx="' + x + '" cy="' + y + '" r="' + r + '"/>';
+    if (el === "stress") return '<path class="p-str" d="M' + x + " " + (y - r - 1.5) + "L" + (x + r + 1.5) + " " + y + "L" + x + " " + (y + r + 1.5) + "L" + (x - r - 1.5) + " " + y + 'Z"/>';
+    if (el === "stress2") return '<rect class="p-str2" x="' + (x - r) + '" y="' + (y - r) + '" width="' + 2 * r + '" height="' + 2 * r + '"/>';
     return '<rect class="ref" x="' + (x - 2) + '" y="' + (y - 9) + '" width="4" height="18"/>';
   }
   function pairSvg(p, W) {
@@ -766,7 +766,7 @@
     var a = X(pt.reported.v), b = X(pt.stress.v);
     if (b - a > 16) {
       s += '<line class="arrow" x1="' + (a + 6) + '" x2="' + (b - 8) + '" y1="' + y + '" y2="' + y + '"/>';
-      s += '<path class="solid" d="M' + (b - 9) + " " + (y - 3.5) + "L" + (b - 4) + " " + y + "L" + (b - 9) + " " + (y + 3.5) + 'Z"/>';
+      s += '<path class="p-str" d="M' + (b - 9) + " " + (y - 3.5) + "L" + (b - 4) + " " + y + "L" + (b - 9) + " " + (y + 3.5) + 'Z"/>';
     }
     if (pt.stress2) s += sym("stress2", X(pt.stress2.v), y, 4.5) + '<text x="' + X(pt.stress2.v) + '" y="' + (y + 32) + '" text-anchor="middle">' + esc(pt.stress2.shown) + "</text>";
     s += sym("reported", a, y, 5) + sym("stress", b, y, 5);
@@ -830,12 +830,14 @@
     ["Reports inter-coder agreement", "Reports an agreement statistic for classification or screening", "Mentions multiple reviewers or cross-checking without a statistic"]
   ];
   var CODE_LABEL = { full: "Full", partial: "Partial", absent: "Absent" };
+  var groupOf = [];
+  CRIT_GROUPS.forEach(function (gr, gi) { for (var k = 0; k < gr[1]; k++) groupOf.push(gi); });
   var groupStart = {};
   (function () { var c = 0; CRIT_GROUPS.forEach(function (g) { groupStart[c] = true; c += g[1]; }); })();
   function splitSurvey(name) { var m = name.match(/^(.*?\(\d{4}\)),\s*(.*)$/); return m ? [m[1], m[2]] : [name, ""]; }
   function buildGrid() {
     var h = '<caption class="sr-only">Survey comparison. Each cell is a button that shows its evidence below the table.</caption><thead><tr class="grp"><th class="sv" scope="col" rowspan="2">Survey</th>';
-    CRIT_GROUPS.forEach(function (gr) { h += '<th scope="colgroup" colspan="' + gr[1] + '" class="sep">' + esc(gr[0]) + "</th>"; });
+    CRIT_GROUPS.forEach(function (gr, gi) { h += '<th scope="colgroup" colspan="' + gr[1] + '" class="sep cg' + gi + '">' + esc(gr[0]) + "</th>"; });
     h += "</tr><tr>";
     CRIT_SHORT.forEach(function (n, j) { h += '<th scope="col" class="' + (groupStart[j] ? "sep" : "") + '" title="' + esc(RULES[j][0]) + '">' + esc(n) + "</th>"; });
     h += "</tr></thead><tbody>";
@@ -853,7 +855,7 @@
     var nm = splitSurvey(s.name);
     var h = "<tr" + (ours ? ' class="ours"' : "") + '><th class="sv" scope="row">' + esc(nm[0]) + (nm[1] ? "<small>" + esc(nm[1]) + "</small>" : "") + "</th>";
     s.cells.forEach(function (cell, j) {
-      h += '<td class="cell' + (groupStart[j] ? " sep" : "") + '"><button type="button" aria-pressed="false" data-s="' + si + '" data-c="' + j + '" aria-label="' +
+      h += '<td class="cell cg' + groupOf[j] + (groupStart[j] ? " sep" : "") + '"><button type="button" aria-pressed="false" data-s="' + si + '" data-c="' + j + '" aria-label="' +
         esc(nm[0] + ", " + CRIT_SHORT[j] + ": " + CODE_LABEL[cell.c]) + '"><span class="cm ' + cell.c + '" aria-hidden="true"></span></button></td>';
     });
     return h + "</tr>";
@@ -861,7 +863,7 @@
   function showCell(si, j) {
     var s = SV.surveys[si], cell = s.cells[j], nm = splitSurvey(s.name);
     var h = "<h3>" + esc(nm[0]) + "</h3>" + (nm[1] ? '<p class="stitle">' + esc(nm[1]) + "</p>" : "");
-    h += '<p class="codeline"><span class="cm ' + cell.c + '" aria-hidden="true"></span>' + esc(CRIT_SHORT[j]) + ": " + esc(CODE_LABEL[cell.c]) + "</p>";
+    h += '<p class="codeline cg' + groupOf[j] + '"><span class="cm ' + cell.c + '" aria-hidden="true"></span>' + esc(CRIT_SHORT[j]) + ": " + esc(CODE_LABEL[cell.c]) + "</p>";
     h += '<p class="crule">' + esc(RULES[j][0]) + ". Full: " + esc(RULES[j][1]) + ". Partial: " + esc(RULES[j][2]) + ".</p>";
     if (cell.c === "absent") {
       var terms = (cell.t || "").split(";").map(function (x) { return x.trim(); }).filter(Boolean);
