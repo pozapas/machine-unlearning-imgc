@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Unlearning as an Auditable System Capability</title>
+<meta name="description" content="Companion page for the paper Machine Unlearning as an Auditable System Capability: the coded studies, the survey comparison, and the figures.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("theme");
+      if (!t) t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    } catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top">IMGC <span>Machine unlearning</span></a>
+    <nav aria-label="Sections">
+      <a href="#abstract">Abstract</a>
+      <a href="#imgc">IMGC</a>
+      <a href="#findings">Findings</a>
+      <a href="#figures">Figures</a>
+      <a href="#explore">Studies</a>
+      <a href="#surveys">Surveys</a>
+      <a href="#cite">Cite</a>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap">
+      <p class="eyebrow">Companion page to the paper</p>
+      <h1>Machine Unlearning as an Auditable System Capability: An Evidence Synthesis Across Intent, Mechanism, Guarantee, and Context</h1>
+      <p class="authors">Gaurab Chhetri, Shamyo Brotee, Amir Rafe, Anandi Dutta, and Subasish Das</p>
+      <p class="affil">Texas State University, San Marcos, Texas, USA</p>
+      <p class="status"><span class="dot" aria-hidden="true"></span>Manuscript under review, 2026</p>
+      <div class="links">
+        <span class="btn btn-disabled" aria-disabled="true" title="The link will be added when the paper is available">Paper (link to come)</span>
+        <a class="btn" href="#explore">Explore the coded studies</a>
+        <a class="btn" href="#surveys">Survey comparison</a>
+        <a class="btn" href="#cite">Cite</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="abstract" class="section">
+    <div class="wrap narrow">
+      <h2>Abstract</h2>
+      <p class="abstract">Machine unlearning removes the influence of selected data, clients, facts, concepts, or behaviors from a trained model without retraining it from scratch. Methods exist for centralized, federated, graph, language, and generative models. Their claims are hard to compare, because a formal guarantee and an empirical test can be reported in the same terms. This paper treats unlearning as an auditable system capability. It describes each method on four axes: Intent (what is removed), Mechanism (how the model is changed), Guarantee (what is proved or measured about the result), and Context (where the method operates), or IMGC. We applied IMGC to 132 primary studies that we reviewed and coded. Among the studies that propose a method, a formal guarantee is coded for 17 of the 38 centralized method studies, 2 of the 26 language-model ones, and 0 of the 18 generative-model ones. Tests that try to recover forgotten content appear in 27 of the 102 studies that propose a method. For each guarantee tier, the paper states what the tier supports, what it does not prove, and which evidence an auditor can request. A case study then audits a released unlearned language model from its public artifacts.</p>
+    </div>
+  </section>
+
+  <section id="glance" class="section alt">
+    <div class="wrap">
+      <h2>At a glance</h2>
+      <div class="tiles">
+        <div class="tile"><span class="num" data-stat="studies">132</span><span class="lbl">primary studies coded on the four IMGC axes, each code tied to a verbatim quotation</span></div>
+        <div class="tile"><span class="num" data-stat="methods">102</span><span class="lbl">of them propose an unlearning method; the other 30 are benchmarks, attacks, or audits</span></div>
+        <div class="tile"><span class="num">4</span><span class="lbl">axes: intent, mechanism, guarantee, and context</span></div>
+        <div class="tile"><span class="num" data-stat="surveys">15</span><span class="lbl">surveys of machine unlearning compared with this paper on 13 criteria</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="imgc" class="section">
+    <div class="wrap">
+      <h2>IMGC in one view</h2>
+      <p class="lede">IMGC fixes four questions before methods are compared. Each study gets one code on each axis.</p>
+      <div class="axes">
+        <article class="axis">
+          <h3><span class="axis-letter" aria-hidden="true">I</span>Intent</h3>
+          <p class="q">What is targeted for removal?</p>
+          <p class="vals">record/sample, user/client, class, graph element, fact, concept/style, behavior/policy, representation</p>
+        </article>
+        <article class="axis">
+          <h3><span class="axis-letter" aria-hidden="true">M</span>Mechanism</h3>
+          <p class="q">How is removal implemented?</p>
+          <p class="vals">partitioned retraining, influence or Newton correction, gradient manipulation, noise/certification, distillation, representation editing, adapter or module deletion, aggregation adjustment, output filtering</p>
+        </article>
+        <article class="axis">
+          <h3><span class="axis-letter" aria-hidden="true">G</span>Guarantee</h3>
+          <p class="q">What is proved, or for the approximate tier measured, about the result?</p>
+          <p class="vals">exact, certified/distributional, DP-bounded, approximate, no formal guarantee</p>
+        </article>
+        <article class="axis">
+          <h3><span class="axis-letter" aria-hidden="true">C</span>Context</h3>
+          <p class="q">Where does unlearning operate?</p>
+          <p class="vals">centralized, federated, graph, LLM/foundation-model, generative/multimodal, deployment-pipeline</p>
+        </article>
+      </div>
+
+      <h3 class="sub">The five guarantee tiers</h3>
+      <p class="lede">A decision tree assigns the tier. It is read from the top and stops at the first tier that applies.</p>
+      <ol class="tiers" id="tierList">
+        <li class="tier-card" data-tier="exact">
+          <div class="tier-head"><span class="tier-badge" data-tier="exact"><span class="sw" aria-hidden="true"></span>Exact</span><span class="tier-n" data-tier-count="exact"></span></div>
+          <p class="rule">The study proves that its output has the distribution of retraining, or it retrains an isolated component from a clean state.</p>
+          <dl><dt>Supports</dt><dd>Record deletion equivalent to retraining</dd><dt>Does not prove</dt><dd>Concept/style/policy removal unless reducible to retraining</dd></dl>
+        </li>
+        <li class="tier-card" data-tier="certified/distributional">
+          <div class="tier-head"><span class="tier-badge" data-tier="certified/distributional"><span class="sw" aria-hidden="true"></span>Certified</span><span class="tier-n" data-tier-count="certified/distributional"></span></div>
+          <p class="rule">The study proves a bound on the divergence or indistinguishability from retraining under stated assumptions.</p>
+          <dl><dt>Supports</dt><dd>Residual influence under stated assumptions</dd><dt>Does not prove</dt><dd>Protection outside certificate scope</dd></dl>
+        </li>
+        <li class="tier-card" data-tier="DP-bounded">
+          <div class="tier-head"><span class="tier-badge" data-tier="DP-bounded"><span class="sw" aria-hidden="true"></span>DP-bounded</span><span class="tier-n" data-tier-count="DP-bounded"></span></div>
+          <p class="rule">The guarantee comes from differential-privacy accounting, without a bound on the distance to retraining.</p>
+          <dl><dt>Supports</dt><dd>Record/client distinguishability bound</dd><dt>Does not prove</dt><dd>Semantic fact/concept removal by itself</dd></dl>
+          <p class="note">No study is coded DP-bounded. Studies that use differential-privacy noise and prove a bound relative to retraining are coded certified.</p>
+        </li>
+        <li class="tier-card" data-tier="approximate">
+          <div class="tier-head"><span class="tier-badge" data-tier="approximate"><span class="sw" aria-hidden="true"></span>Approximate</span><span class="tier-n" data-tier-count="approximate"></span></div>
+          <p class="rule">The main experiment reports at least one number for how far the unlearned model is from a retrained model, or from another reference model the authors name as the target.</p>
+          <dl><dt>Supports</dt><dd>Practical forgetting&ndash;utility&ndash;cost tradeoff</dd><dt>Does not prove</dt><dd>Absence of untested residual information</dd></dl>
+        </li>
+        <li class="tier-card" data-tier="no formal guarantee">
+          <div class="tier-head"><span class="tier-badge" data-tier="no formal guarantee"><span class="sw" aria-hidden="true"></span>No formal guarantee</span><span class="tier-n" data-tier-count="no formal guarantee"></span></div>
+          <p class="rule">None of the above applies.</p>
+          <dl><dt>Supports</dt><dd>Risk reduction or compliance evidence</dd><dt>Does not prove</dt><dd>Mathematical deletion assurance</dd></dl>
+        </li>
+      </ol>
+      <p class="fineprint">Exact, certified, and DP-bounded are the formal guarantees. The approximate tier rests on a measured distance to a reference and carries no proof. Other empirical tests are verification evidence and do not set the tier. Counts are of the 132 coded studies; the 30 studies that propose no method have no tier.</p>
+    </div>
+  </section>
+
+  <section id="findings" class="section alt">
+    <div class="wrap">
+      <h2>Key findings</h2>
+      <div class="findings">
+        <article class="finding">
+          <p class="f-label">Where guarantees are found</p>
+          <p class="f-num">17 <span>of 38</span></p>
+          <p>centralized method studies have a formal guarantee coded. So do 2 of 16 federated, 2 of 26 language-model, and 0 of 18 generative ones.</p>
+          <div class="f-bars" id="formalBars" role="img" aria-label="Formal guarantee coded: centralized 17 of 38, federated 2 of 16, LLM 2 of 26, generative 0 of 18"></div>
+        </article>
+        <article class="finding">
+          <p class="f-label">Largest mechanism family</p>
+          <p class="f-num">33 <span>studies</span></p>
+          <p>use gradient manipulation, the largest family. None of them is coded with a formal guarantee.</p>
+        </article>
+        <article class="finding">
+          <p class="f-label">Recovery tests</p>
+          <p class="f-num">27 <span>of 102</span></p>
+          <p>method studies report tests that try to recover forgotten content, by relearning, resurgence, or adversarial prompting.</p>
+        </article>
+        <article class="finding">
+          <p class="f-label">Deployment</p>
+          <p class="f-num">0 <span>of 102</span></p>
+          <p>method studies report an operational deployment.</p>
+        </article>
+      </div>
+      <p class="fineprint">The selection of studies favors cited work. The counts describe this corpus, not the literature as a whole.</p>
+    </div>
+  </section>
+
+  <section id="figures" class="section">
+    <div class="wrap">
+      <h2>Figures from the paper</h2>
+      <p class="lede">Select a figure to enlarge it.</p>
+      <div class="gallery" id="gallery"></div>
+    </div>
+  </section>
+
+  <section id="explore" class="section alt">
+    <div class="wrap">
+      <h2>Explore the coded studies</h2>
+      <p class="lede">All 132 studies with their IMGC codes. Search, filter, or sort, then select a study to see the quotation and location behind each code and the evidence it reports.</p>
+
+      <div class="controls" role="search">
+        <div class="field field-search">
+          <label for="q">Search</label>
+          <input id="q" type="search" placeholder="Title, author, or venue" autocomplete="off">
+        </div>
+        <div class="field"><label for="f-ctx">Context</label><select id="f-ctx" data-key="ctx"></select></div>
+        <div class="field"><label for="f-mech">Mechanism family</label><select id="f-mech" data-key="mech"></select></div>
+        <div class="field"><label for="f-tier">Guarantee tier</label><select id="f-tier" data-key="tier"></select></div>
+        <div class="field"><label for="f-type">Study type</label><select id="f-type" data-key="type"></select></div>
+        <div class="field"><label for="f-intent">Intent</label><select id="f-intent" data-key="intent"></select></div>
+        <div class="field"><label for="f-ev">Reports evidence</label><select id="f-ev" data-key="ev"></select></div>
+        <div class="field field-reset"><button type="button" id="reset" class="btn btn-quiet">Clear filters</button></div>
+      </div>
+
+      <div class="resultbar">
+        <p id="count" class="count" aria-live="polite">132 of 132 studies</p>
+        <div class="dist" id="dist" role="img" aria-label=""></div>
+      </div>
+      <ul class="legend" id="tierLegend" aria-label="Guarantee tier legend"></ul>
+
+      <div class="table-wrap">
+        <table class="studies" id="studies">
+          <caption class="sr-only">Coded studies. Select a row to open its codes and quotations.</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-sort="title" aria-sort="none"><button type="button">Study</button></th>
+              <th scope="col" data-sort="year" aria-sort="none"><button type="button">Year</button></th>
+              <th scope="col" data-sort="ctx" aria-sort="none"><button type="button">Context</button></th>
+              <th scope="col" data-sort="mech" aria-sort="none"><button type="button">Mechanism</button></th>
+              <th scope="col" data-sort="tier" aria-sort="none"><button type="button">Guarantee tier</button></th>
+              <th scope="col" data-sort="type" aria-sort="none"><button type="button">Type</button></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="empty" id="empty" hidden>No study matches these filters.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="surveys" class="section">
+    <div class="wrap">
+      <h2>Survey comparison</h2>
+      <p class="lede">Fifteen surveys of machine unlearning and this paper, coded full, partial, or absent on 13 criteria under written rules. Select a cell to see the quotation and location, or the terms searched for an absent code. The table records how the surveys differ and does not rank them.</p>
+      <div class="grid-wrap">
+        <table class="sgrid" id="sgrid"></table>
+      </div>
+      <ul class="legend legend-codes" aria-label="Code legend">
+        <li><span class="code-mark full" aria-hidden="true"></span>Full: the survey meets the rule</li>
+        <li><span class="code-mark partial" aria-hidden="true"></span>Partial: meets only the weaker condition</li>
+        <li><span class="code-mark absent" aria-hidden="true"></span>Absent: not found in the survey's text</li>
+      </ul>
+      <div class="cell-detail" id="cellDetail" aria-live="polite">
+        <p class="hint">Select a cell to see its evidence.</p>
+      </div>
+      <p class="fineprint">Absent means the topic was not found in the survey's text, not that the survey could not address it. The row for this paper is the authors' own assessment under the same rules.</p>
+    </div>
+  </section>
+
+  <section id="cite" class="section alt">
+    <div class="wrap narrow">
+      <h2>How to cite</h2>
+      <p class="cite-text">Gaurab Chhetri, Shamyo Brotee, Amir Rafe, Anandi Dutta, and Subasish Das. 2026. Machine Unlearning as an Auditable System Capability: An Evidence Synthesis Across Intent, Mechanism, Guarantee, and Context. Manuscript under review.</p>
+      <div class="bib">
+        <button type="button" class="btn btn-quiet copy" id="copyBib">Copy BibTeX</button>
+<pre id="bibtex">@unpublished{chhetri2026unlearning,
+  title  = {Machine Unlearning as an Auditable System Capability:
+            An Evidence Synthesis Across Intent, Mechanism,
+            Guarantee, and Context},
+  author = {Chhetri, Gaurab and Brotee, Shamyo and Rafe, Amir
+            and Dutta, Anandi and Das, Subasish},
+  note   = {Manuscript under review},
+  year   = {2026}
+}</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>This page shows the same tables as the paper's supplementary material: the coded studies and the survey comparison.</p>
+    <p class="muted">Texas State University. Manuscript under review, 2026.</p>
+  </div>
+</footer>
+
+<!-- Study detail panel -->
+<div class="drawer-backdrop" id="backdrop" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title" hidden>
+  <div class="drawer-bar">
+    <button type="button" class="icon-btn" id="d-prev" aria-label="Previous study">&#8592;</button>
+    <span id="d-pos" class="muted"></span>
+    <button type="button" class="icon-btn" id="d-next" aria-label="Next study">&#8594;</button>
+    <button type="button" class="icon-btn close" id="d-close" aria-label="Close">&#215;</button>
+  </div>
+  <div class="drawer-body" id="d-body"></div>
+</aside>
+
+<!-- Figure viewer -->
+<dialog class="viewer" id="viewer" aria-labelledby="v-title">
+  <div class="viewer-bar">
+    <h3 id="v-title"></h3>
+    <div>
+      <button type="button" class="icon-btn" id="v-prev" aria-label="Previous figure">&#8592;</button>
+      <button type="button" class="icon-btn" id="v-next" aria-label="Next figure">&#8594;</button>
+      <button type="button" class="icon-btn" id="v-close" aria-label="Close">&#215;</button>
+    </div>
+  </div>
+  <div class="viewer-img"><img id="v-img" src="data:," alt=""></div>
+  <p class="viewer-cap" id="v-cap"></p>
+</dialog>
+
+<noscript><p class="wrap">The tables on this page need JavaScript.</p></noscript>
+<script src="data/studies.js"></script>
+<script src="data/surveys.js"></script>
+<script src="assets/main.js"></script>
+</body>
+</html>
