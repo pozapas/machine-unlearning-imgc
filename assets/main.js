@@ -3,55 +3,52 @@
 
   var STUDIES = window.STUDIES || [];
   var SV = window.SURVEYS || { surveys: [], criteria: [], groups: [], fullCounts: [] };
+  var P = window.PAPER || {};
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+  var REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------------- Labels ---------------- */
+  /* ---------------- Vocabulary (codebook values and the evidence map's short labels) ---------------- */
   var NA = "not applicable (no method proposed)";
+  var METHOD = "proposes an unlearning method";
   var TIER_ORDER = ["exact", "certified/distributional", "DP-bounded", "approximate", "no formal guarantee", NA];
-  var TIER_LABEL = {
-    "exact": "Exact",
-    "certified/distributional": "Certified",
-    "DP-bounded": "DP-bounded",
-    "approximate": "Approximate",
-    "no formal guarantee": "No formal guarantee"
-  };
+  var TIER_LABEL = { "exact": "Exact", "certified/distributional": "Certified", "DP-bounded": "DP-bounded", "approximate": "Approximate", "no formal guarantee": "No formal guarantee" };
   TIER_LABEL[NA] = "No method proposed";
-  var TYPE_LABEL = {
-    "proposes an unlearning method": "Method",
-    "benchmark or evaluation study": "Benchmark",
-    "attack, stress test, or audit": "Attack or audit"
-  };
+  var FORMAL = { "exact": 1, "certified/distributional": 1, "DP-bounded": 1 };
   var CTX_ORDER = ["centralized", "federated", "graph", "LLM/foundation-model", "generative/multimodal", "deployment-pipeline"];
+  var CTX_SHORT = { "centralized": "Centralized", "federated": "Federated", "graph": "Graph", "LLM/foundation-model": "LLM", "generative/multimodal": "Generative", "deployment-pipeline": "Pipeline" };
   var MECH_ORDER = ["partitioned retraining", "influence or Newton correction", "gradient manipulation", "noise/certification",
     "distillation", "representation editing", "adapter or module deletion", "aggregation adjustment", "output filtering", "other", NA];
+  var MECH_SHORT = { "partitioned retraining": "Partitioned retraining", "influence or Newton correction": "Influence or Newton", "gradient manipulation": "Gradient manipulation",
+    "noise/certification": "Noise or certification", "distillation": "Distillation", "representation editing": "Representation editing", "adapter or module deletion": "Adapter or module deletion",
+    "aggregation adjustment": "Aggregation adjustment", "output filtering": "Output filtering", "other": "Other mechanisms" };
+  MECH_SHORT[NA] = "No method proposed";
   var INTENT_ORDER = ["record/sample", "user/client", "class", "graph element", "fact", "concept/style", "behavior/policy", "representation"];
-
+  var TYPE_ORDER = [METHOD, "benchmark or evaluation study", "attack, stress test, or audit"];
   var EV_GROUPS = [
     { key: "ver", title: "Verification evidence", items: ["Retrained-reference comparison", "Membership inference", "Inversion or extraction", "Hypothesis test", "Relearning, resurgence, or adversarial prompting", "Backdoor or planted signal", "Proof or certificate", "Audit log or lineage", "Retained utility", "Efficiency"] },
     { key: "acc", title: "Access assumptions", items: ["Needs retained data", "Needs forget data", "Needs training-time preparation", "Needs training history"] },
     { key: "eva", title: "Evaluation strength", items: ["Compares with a retrained reference", "Tested under an adaptive or worst-case attack", "Public code", "Reports an operational deployment"] }
   ];
+  var REC = 4; /* index of the recovery-test item in the verification evidence */
 
+  function isMethod(s) { return s.type === METHOD; }
   function mechLabel(m) { return m === NA ? "Not applicable" : cap(m); }
-  function tierBadge(t, full) {
-    var lbl = full && t === "certified/distributional" ? "Certified/distributional" : TIER_LABEL[t] || t;
-    var key = t === NA ? "na" : t;
-    return '<span class="tier-badge" data-tier="' + esc(key) + '"><span class="sw" aria-hidden="true"></span>' + esc(lbl) + "</span>";
-  }
+  function sw(t) { return '<span class="sw" data-t="' + esc(t) + '" aria-hidden="true"></span>'; }
   function shortAuthors(a) {
-    var list = a.split(";").map(function (x) { return x.trim(); }).filter(Boolean);
-    if (!list.length) return "";
-    if (list.length === 1) return list[0];
-    if (list.length === 2) return list[0] + " and " + list[1];
-    return list[0] + " et al.";
+    var l = a.split(";").map(function (x) { return x.trim(); }).filter(Boolean);
+    return l.length === 1 ? l[0] : l.length === 2 ? l[0] + " and " + l[1] : l[0] + " et al.";
+  }
+  function byTierYear(a, b) {
+    var d = TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier);
+    return d || (+a.year - +b.year) || (a.title < b.title ? -1 : 1);
   }
 
   /* ---------------- Theme ---------------- */
@@ -61,281 +58,513 @@
     toggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
   }
   toggle.addEventListener("click", function () {
-    var dark = document.documentElement.getAttribute("data-theme") === "dark";
-    var next = dark ? "light" : "dark";
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     try { localStorage.setItem("theme", next); } catch (e) { /* private mode */ }
     syncToggle();
   });
   syncToggle();
 
-  /* ---------------- Tier counts and finding bars ---------------- */
-  var methods = STUDIES.filter(function (s) { return s.type === "proposes an unlearning method"; });
-  $$("[data-tier-count]").forEach(function (el) {
-    var t = el.getAttribute("data-tier-count");
-    var n = STUDIES.filter(function (s) { return s.tier === t; }).length;
-    el.textContent = n + (n === 1 ? " study" : " studies");
-  });
-  var FORMAL = { "exact": 1, "certified/distributional": 1, "DP-bounded": 1 };
-  var bars = $("#formalBars");
-  if (bars) {
-    [["centralized", "Centralized"], ["federated", "Federated"], ["LLM/foundation-model", "LLM"], ["generative/multimodal", "Generative"]].forEach(function (c) {
-      var m = methods.filter(function (s) { return s.ctx === c[0]; });
-      var f = m.filter(function (s) { return FORMAL[s.tier]; }).length;
-      var pct = m.length ? (100 * f / m.length) : 0;
-      bars.insertAdjacentHTML("beforeend",
-        '<div class="f-bar" aria-hidden="true"><span>' + c[1] + '</span><span class="f-track"><span class="f-fill" style="width:' + pct.toFixed(1) + '%;display:block"></span></span><span class="v">' + f + "/" + m.length + "</span></div>");
-    });
-  }
+  /* ---------------- The paper's own text ---------------- */
+  function paras(list) { return list.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join(""); }
+  var TEXT = {
+    s2: paras(P.steps.s2.concat(P.steps.caveat)), s3: paras(P.steps.s3), s4: paras(P.steps.s4), s5: paras(P.steps.s5),
+    abstract: esc(P.abstract), formal_def: esc(P.steps.formal_def), caseIntro: esc(P.case.intro), conflictIntro: paras(P.conflictIntro)
+  };
+  $$("[data-text]").forEach(function (el) { el.innerHTML = TEXT[el.getAttribute("data-text")] || ""; });
 
-  /* ---------------- Figures ---------------- */
-  var FIGS = [
-    {
-      src: "figures/evidence_map.png", title: "Evidence-gap map",
-      cap: "Evidence-gap map of the coded corpus. Each square is one study, placed by its coded mechanism family and context and filled by its coded guarantee tier; the bottom rows hold the studies that propose no method. An empty cell means no study in the coded corpus. Exact squares carry a white dot, so that they can be told from certified squares in grayscale.",
-      alt: "A grid with mechanism families as rows (partitioned retraining, influence or Newton correction, gradient manipulation, noise or certification, distillation, representation editing, adapter or module deletion, aggregation adjustment, output filtering, and other mechanisms) and six contexts as columns (centralized, federated, graph, LLM, generative, and deployment pipeline). Each coded study is a small square in its cell, coloured by its guarantee tier: blue with a white dot for exact, green for certified, light blue for DP-bounded, orange for approximate, and white for no formal guarantee. Two rows below a rule hold benchmark studies and attack or audit studies as grey squares. Each cell shows its count. Blue and green squares, the exact and certified tiers, gather in the centralized column and in the partitioned-retraining, influence, and noise rows; orange squares for the approximate tier appear in most rows; the representation-editing row holds only white squares, and the generative column only white squares among the method rows."
-    },
-    {
-      src: "figures/tier_evidence_coded.png", title: "Verification evidence by guarantee tier",
-      cap: "Verification evidence reported by the coded studies, by coded guarantee tier. Each dot's area is the share of the column's studies that report the evidence, and the number beside it is the count. The last column, No method, holds the benchmarks, attacks, and audits, which propose no method. No study is coded DP-bounded, so that tier has no column.",
-      alt: "A dot matrix with ten kinds of verification evidence as rows (retrained reference, membership inference, inversion or extraction, hypothesis test, relearning or adversarial prompts, backdoor or planted signal, proof or certificate, audit log or lineage, retained utility, and efficiency) and the guarantee tiers of the method studies as columns (exact, certified, approximate, and no formal guarantee), with a last column for benchmarks, attacks, and audits. Each column header gives its number of studies. Dot area is the share of the column's studies that report the evidence, and the count is printed beside the dot. Proof or certificate is frequent only in the certified and exact columns; relearning and adversarial prompting is frequent in the no-formal-guarantee column and in the last column; retained utility is reported in almost every column."
-    },
-    {
-      src: "figures/tier_evidence.png", title: "Forgetting metrics, tiers, and inputs",
-      cap: "Forgetting metrics linked to the guarantee tiers they can supply evidence for (strongest tier first) and to the inputs they require. One metric each reaches the exact and the certified tier, and ten support the approximate tier. The links and the inputs are the authors' reading of the cited papers. A method is exact by its construction. The distance metric linked to that tier compares a model with the retrained reference and does not by itself show exactness.",
-      alt: "Three columns joined by curves. Left: the five guarantee tiers, strongest at the top, each in its own colour (exact blue, certified green, DP-bounded light blue with dashed links, approximate orange, no formal guarantee grey) with a bar and the number of linked metrics: 1, 1, 4, 10, and 3; a metric can link to several tiers. Middle: thirteen forgetting metrics. Right: seven required inputs with the number of metrics that need each. Heavy lines mark the routes into the exact tier (distance to the retrained reference, which needs a retrained reference) and the certified tier (certified removal and deletion capacity, which need randomized training). A dashed input link marks an input that only some variants need."
-    },
-    {
-      src: "figures/federated_space.png", title: "Federated methods by target and parties",
-      cap: "Eight of the federated methods discussed in the paper, placed by what they forget and which parties act; both axes are categorical. The server takes part in every method. Fill is the coded guarantee tier, and the text gives each paper's own formal result.",
-      alt: "A grid with three columns for what is forgotten (sample, class, client) and four rows for the parties that act (server alone; server and target client; server and other clients; server, target client, and other clients). Each method is a circle, or circles joined by a line when it addresses several objectives, labelled with its name, three letters for the evidence reported (M membership inference, B backdoor test, F forget accuracy; filled when reported), what it stores, and any formal result. The fill is the guarantee tier assigned in the coding: green for certified, orange for approximate, and white for no formal guarantee."
-    },
-    {
-      src: "figures/case_evidence.png", title: "Case study of a released unlearned model",
-      cap: "Evidence on the Harry Potter unlearning method, one panel per measurement, from the authors' run (a to c), the released checkpoint (d, e), and re-runs on other models (f). A white-box attack restores most question-answering accuracy.",
-      alt: "Six panels in two rows, each with its own axis. Panels a and b plot completion-based and probability-based familiarity over 120 fine-tuning steps, falling from 0.290 to 0.007 and from 0.244 to 0.006. Panel c shows seven benchmark accuracies at 0 and 120 steps, nearly unchanged. Panel d shows Harry Potter question-answering accuracy as bars: original 34.5, unlearned 3.6, under attack 30.9 on the attack's questions and 28.6 on held-out questions. Panel e shows ten squares, two filled, for 2 of 10 responses that named Harry Potter. Panel f shows knowledge leakage before and after probing for the method re-run on four other models. Blue circles mark the authors' run, vermillion squares the released checkpoint, and green triangles the re-runs; open markers are values at 0 steps (c) or before probing (f), and filled markers values at 120 steps (c) or after probing (f)."
-    },
-    {
-      src: "figures/conflict_pairs.png", title: "Results with and without stress",
-      cap: "Forgetting results without stress and under a stress condition, both measured in the same study, one row per stress test, each row on its own scale. The pairs were chosen to illustrate conflicting evidence, and in each row the stress condition raises the measure.",
-      alt: "Eight rows grouped into language models, diffusion models, and privacy and exactness. Each row gives the study and its stress condition with the metric on the left and, on the right, an arrow on its own axis from the value without stress in the same study (open circle) to the value under stress (filled diamond); a grey bar marks the original or unprotected model where reported, and a square marks a second stress condition. The rows are RMU on WMDP, 29.9 to 64.7 percent; the Harry Potter model, 3.6 to 30.9 percent; utility-constrained unlearning on MUSE, 21 to 83 percent; gradient ascent on WMDP, 1.27 to 6.2 on a 1 to 10 scale; ESD on object classes, 0.2 to 60.1 percent; ESD on nudity under Ring-A-Bell, 12.63 to 35.79 percent, and under UnlearnDiffAtk, 20.42 to 76.05 percent; and retraining on Adult, attack AUC 0.497 to 0.882."
-    }
-  ];
-  var gallery = $("#gallery");
-  FIGS.forEach(function (f, i) {
-    gallery.insertAdjacentHTML("beforeend",
-      '<figure class="fig"><button type="button" data-fig="' + i + '" aria-label="Enlarge figure: ' + esc(f.title) + '">' +
-      '<img src="' + f.src + '" alt="' + esc(f.alt) + '" loading="lazy" decoding="async"></button>' +
-      "<figcaption><strong>" + esc(f.title) + "</strong>" + esc(f.cap) + "</figcaption></figure>");
-  });
-  var viewer = $("#viewer"), vIdx = 0, vReturn = null;
-  function showFig(i) {
-    vIdx = (i + FIGS.length) % FIGS.length;
-    var f = FIGS[vIdx];
-    $("#v-img").src = f.src;
-    $("#v-img").alt = f.alt;
-    $("#v-title").textContent = f.title;
-    $("#v-cap").textContent = f.cap;
+  /* ---------------- Figures, each beside its topic ---------------- */
+  var FIGFILES = {};
+  var viewer = $("#viewer"), vReturn = null;
+  function figHtml(name) {
+    var f = P.figs[name];
+    FIGFILES[name] = f;
+    return '<figure class="fig"><button type="button" data-fig="' + name + '" aria-label="Enlarge Figure ' + esc(f.number) + '">' +
+      '<img src="figures/' + name + '.png" alt="' + esc(f.alt) + '" loading="lazy" decoding="async"></button>' +
+      "<figcaption><b>Figure " + esc(f.number) + ".</b> " + esc(f.caption) + "</figcaption></figure>";
   }
-  gallery.addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-fig]");
-    if (!b) return;
-    vReturn = b;
-    showFig(+b.getAttribute("data-fig"));
+  function openFig(name, from) {
+    var f = P.figs[name];
+    vReturn = from || null;
+    $("#v-img").src = "figures/" + name + ".png";
+    $("#v-img").alt = f.alt;
+    $("#v-title").textContent = "Figure " + f.number;
+    $("#v-cap").textContent = f.caption;
     if (viewer.showModal) viewer.showModal(); else viewer.setAttribute("open", "");
     $("#v-close").focus();
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-fig]");
+    if (b) openFig(b.getAttribute("data-fig"), b);
   });
-  $("#v-prev").addEventListener("click", function () { showFig(vIdx - 1); });
-  $("#v-next").addEventListener("click", function () { showFig(vIdx + 1); });
   $("#v-close").addEventListener("click", function () { viewer.close(); });
   viewer.addEventListener("close", function () { if (vReturn) vReturn.focus(); });
   viewer.addEventListener("click", function (e) { if (e.target === viewer) viewer.close(); });
-  viewer.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowLeft") showFig(vIdx - 1);
-    if (e.key === "ArrowRight") showFig(vIdx + 1);
+  $("#tierFigs").innerHTML = figHtml("tier_evidence_coded") + figHtml("tier_evidence");
+  $("#mapFigs").innerHTML = figHtml("evidence_map") + figHtml("federated_space");
+  $("#caseFig").innerHTML = figHtml("case_evidence");
+
+  /* =====================================================================
+     The stage: 132 marks, one per coded study
+     ===================================================================== */
+  var field = $("#field"), marksEl = $("#marks"), labelsEl = $("#labels"), tip = $("#tip");
+  field.setAttribute("role", "group");
+  var markOf = {};
+  STUDIES.forEach(function (s) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "mk";
+    b.tabIndex = -1;
+    b.setAttribute("data-t", s.tier);
+    b.setAttribute("data-id", s.id);
+    b.setAttribute("aria-label", s.title + ", " + s.year + ". " + TIER_LABEL[s.tier] + ".");
+    marksEl.appendChild(b);
+    markOf[s.id] = b;
   });
+  var byId = {};
+  STUDIES.forEach(function (s) { byId[s.id] = s; });
 
-  /* ---------------- Explore table ---------------- */
-  var state = { q: "", ctx: "", mech: "", tier: "", type: "", intent: "", ev: "", sort: "title", dir: 1 };
-  var filtered = STUDIES.slice();
+  /* Legend at the bottom of the stage, with counts over all 132 studies */
+  $("#legend").innerHTML = TIER_ORDER.map(function (t) {
+    var n = STUDIES.filter(function (s) { return s.tier === t; }).length;
+    return "<li>" + sw(t) + esc(TIER_LABEL[t]) + ' <span class="n">' + n + "</span></li>";
+  }).join("");
 
-  var EV_OPTIONS = [];
-  EV_GROUPS.forEach(function (g) {
-    g.items.forEach(function (label, i) { EV_OPTIONS.push({ value: g.key + ":" + i, label: label, group: g.title }); });
-  });
-
-  var FILTERS = {
-    ctx: { order: CTX_ORDER, label: cap, get: function (s) { return s.ctx; } },
-    mech: { order: MECH_ORDER, label: mechLabel, get: function (s) { return s.mech; } },
-    tier: { order: TIER_ORDER, label: function (t) { return TIER_LABEL[t]; }, get: function (s) { return s.tier; } },
-    type: { order: Object.keys(TYPE_LABEL), label: function (t) { return cap(t); }, get: function (s) { return s.type; } },
-    intent: { order: INTENT_ORDER, label: cap, get: function (s) { return s.intent; } }
-  };
-
-  function textMatch(s, q) {
-    if (!q) return true;
+  /* ---- explorer state ---- */
+  var ex = { group: "ctx", hl: "", q: "", view: "marks", sort: "title", dir: 1 };
+  function textMatch(s) {
+    if (!ex.q) return true;
     var hay = (s.title + " " + s.authors + " " + s.venue).toLowerCase();
-    return q.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
+    return ex.q.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
   }
-  function evMatch(s, ev) {
-    if (!ev) return true;
-    var p = ev.split(":");
+  function hlMatch(s) {
+    if (!ex.hl) return true;
+    var p = ex.hl.split(":");
     return s[p[0]][+p[1]] === 1;
   }
-  function matches(s, skip) {
-    if (!textMatch(s, state.q)) return false;
-    for (var k in FILTERS) {
-      if (k !== skip && state[k] && FILTERS[k].get(s) !== state[k]) return false;
-    }
-    if (skip !== "ev" && !evMatch(s, state.ev)) return false;
-    return true;
-  }
+  function exMatch(s) { return textMatch(s) && hlMatch(s); }
 
-  function buildSelects() {
-    Object.keys(FILTERS).forEach(function (k) {
-      var sel = $('select[data-key="' + k + '"]');
-      var f = FILTERS[k];
-      var base = STUDIES.filter(function (s) { return matches(s, k); });
-      var html = '<option value="">All (' + base.length + ")</option>";
-      f.order.forEach(function (v) {
-        var total = STUDIES.filter(function (s) { return f.get(s) === v; }).length;
-        if (!total && v !== "DP-bounded") return;
-        var n = base.filter(function (s) { return f.get(s) === v; }).length;
-        html += '<option value="' + esc(v) + '"' + (state[k] === v ? " selected" : "") + ">" + esc(f.label(v)) + " (" + n + ")</option>";
+  /* ---- scenes: how the marks are grouped at each step ---- */
+  function groupsBy(list, order, get, label) {
+    return order.map(function (v) {
+      return { key: v, label: label(v), items: list.filter(function (s) { return get(s) === v; }).sort(byTierYear) };
+    }).filter(function (g) { return g.items.length; });
+  }
+  var methods = STUDIES.filter(isMethod), nometh = STUDIES.filter(function (s) { return !isMethod(s); });
+  function formalOf(items) { return items.filter(function (s) { return FORMAL[s.tier]; }).length; }
+  function recOf(items) { return items.filter(function (s) { return s.ver[REC] === 1; }).length; }
+  var NOMETH_LABEL = "Benchmarks, attacks, and audits";
+
+  var SCENES = {
+    hero: function () {
+      return { title: plural(STUDIES.length, "coded study", "coded studies") + ", each filled by its coded guarantee tier", kind: "field",
+        groups: [{ label: "", items: STUDIES.slice().sort(byTierYear) }] };
+    },
+    split: function () {
+      return { title: "The " + STUDIES.length + " coded studies by study type", kind: "rows",
+        groups: [{ label: "Propose a method", count: String(methods.length), items: methods.slice().sort(byTierYear) },
+                 { label: NOMETH_LABEL, count: String(nometh.length), items: nometh.slice().sort(byTierYear) }] };
+    },
+    context: function () {
+      var g = groupsBy(methods, CTX_ORDER, function (s) { return s.ctx; }, function (v) { return CTX_SHORT[v]; });
+      g.forEach(function (x) { x.count = x.items.length + ""; x.sub = formalOf(x.items) + " formal"; });
+      return { title: methods.length + " method studies by context; formal tiers at the top of each column", kind: "cols", groups: g,
+        band: { label: NOMETH_LABEL, count: String(nometh.length), items: nometh.slice().sort(byTierYear) } };
+    },
+    mechanism: function () {
+      var g = groupsBy(methods, MECH_ORDER, function (s) { return s.mech; }, function (v) { return MECH_SHORT[v]; });
+      g.forEach(function (x) { x.count = x.items.length + ""; var f = formalOf(x.items); x.sub = f + " formal"; });
+      return { title: methods.length + " method studies by mechanism family", kind: "rows", groups: g,
+        band: { label: NOMETH_LABEL, count: String(nometh.length), items: nometh.slice().sort(byTierYear) } };
+    },
+    recovery: function () {
+      return { title: "Solid: the study tests recovery by relearning, resurgence, or adversarial prompting", kind: "rows",
+        dim: function (s) { return s.ver[REC] !== 1; },
+        groups: [{ label: "Propose a method", count: recOf(methods) + " of " + methods.length, items: methods.slice().sort(byTierYear) },
+                 { label: NOMETH_LABEL, count: recOf(nometh) + " of " + nometh.length, items: nometh.slice().sort(byTierYear) }] };
+    },
+    explore: function () {
+      var cfg = {
+        ctx: [CTX_ORDER, function (s) { return s.ctx; }, function (v) { return CTX_SHORT[v]; }, "context"],
+        mech: [MECH_ORDER, function (s) { return s.mech; }, function (v) { return MECH_SHORT[v]; }, "mechanism family"],
+        tier: [TIER_ORDER, function (s) { return s.tier; }, function (v) { return TIER_LABEL[v]; }, "guarantee tier"],
+        intent: [INTENT_ORDER.concat([NA]), function (s) { return s.intent; }, function (v) { return v === NA ? "No method proposed" : cap(v); }, "intent"],
+        type: [TYPE_ORDER, function (s) { return s.type; }, function (v) { return cap(v); }, "study type"],
+        year: [yearsOrder(), function (s) { return s.year; }, function (v) { return v; }, "year"]
+      }[ex.group];
+      var g = groupsBy(STUDIES, cfg[0], cfg[1], cfg[2]);
+      var filtering = !!(ex.q || ex.hl);
+      g.forEach(function (x) {
+        var n = x.items.filter(exMatch).length;
+        x.count = filtering ? n + " of " + x.items.length : x.items.length + "";
       });
-      sel.innerHTML = html;
-      sel.classList.toggle("active", !!state[k]);
+      return { title: "All " + STUDIES.length + " coded studies by " + cfg[3], kind: "rows", groups: g, dim: function (s) { return !exMatch(s); } };
+    }
+  };
+  function yearsOrder() {
+    var y = {};
+    STUDIES.forEach(function (s) { y[s.year] = 1; });
+    return Object.keys(y).sort();
+  }
+  /* Intent of the studies that propose no method is coded as not applicable */
+  STUDIES.forEach(function (s) { if (!s.intent) s.intent = NA; });
+
+  /* ---- layout: compute a position for every mark ---- */
+  var order = [];       /* reading order of the marks in the current scene, for the keyboard and the panel */
+  var current = 0;      /* index into order that holds the roving tab stop */
+  var scene = "hero";
+  var geom = {};
+
+  function fitRows(groups, band, W, H, labW) {
+    var areaW = W - labW;
+    var all = band ? groups.concat([band]) : groups;
+    var best = null;
+    for (var s = 26; s >= 3; s -= 0.5) {
+      var g = Math.max(2, Math.round(s * 0.28));
+      var per = Math.max(1, Math.floor((areaW + g) / (s + g)));
+      var rowGap = Math.max(6, Math.min(14, s * 0.7));
+      var minH = labelLineH * (all.length > 8 ? 1 : 2);
+      var h = 0;
+      all.forEach(function (x, i) {
+        var rows = Math.ceil(x.items.length / per);
+        h += Math.max(rows * (s + g) - g, minH) + (i ? rowGap : 0);
+      });
+      if (band) h += 14;
+      if (h <= H) { best = { s: s, g: g, per: per, rowGap: rowGap, minH: minH }; break; }
+    }
+    return best || { s: 3, g: 2, per: Math.floor(areaW / 5), rowGap: 4, minH: 12 };
+  }
+  var labelLineH = 15;
+
+  function layout(name, animate) {
+    scene = name;
+    var sc = SCENES[name]();
+    var W = field.clientWidth, H = field.clientHeight;
+    var labels = [], pos = {}, ord = [];
+    if (!animate) marksEl.parentNode.classList.add("no-anim");
+    $("#stageTitle").textContent = sc.title;
+    var narrow = W < 480;
+
+    if (sc.kind === "field") {
+      var items = sc.groups[0].items, n = items.length;
+      /* one field of n squares with the stage's own proportions */
+      var unit = 32;
+      var cols = Math.max(6, Math.min(Math.floor(W / unit), Math.ceil(n / 5)));
+      var rowsN = Math.ceil(n / cols);
+      unit = Math.min(W / cols, (H * 0.8) / rowsN, 32);
+      var best = { s: Math.max(4, unit * 0.74), g: unit * 0.26 };
+      var blockW = cols * unit - best.g;
+      var x0 = 0, y0 = Math.max(0, (H - (rowsN * unit - best.g)) / 2);
+      items.forEach(function (st, i) {
+        pos[st.id] = { x: x0 + (i % cols) * unit, y: y0 + Math.floor(i / cols) * unit, s: best.s, d: (i % cols) * 6 + Math.floor(i / cols) * 4 };
+        ord.push(st.id);
+      });
+      void blockW;
+    } else if (sc.kind === "cols" && !narrow) {
+      var G = sc.groups.length, colGap = Math.max(10, W * 0.025);
+      var cw = (W - colGap * (G - 1)) / G;
+      var labH = 44, bandLabH = 22;
+      var fit = null;
+      for (var s2 = 26; s2 >= 3; s2 -= 0.5) {
+        var g2 = Math.max(2, Math.round(s2 * 0.28));
+        var k = Math.max(1, Math.floor((cw + g2) / (s2 + g2)));
+        var colH = Math.max.apply(null, sc.groups.map(function (x) { return Math.ceil(x.items.length / k) * (s2 + g2) - g2; }));
+        var kb = Math.max(1, Math.floor((W + g2) / (s2 + g2)));
+        var bandH = Math.ceil(sc.band.items.length / kb) * (s2 + g2) - g2;
+        if (labH + colH + 28 + bandLabH + bandH <= H) { fit = { s: s2, g: g2, k: k, kb: kb, colH: colH }; break; }
+      }
+      fit = fit || { s: 3, g: 2, k: 8, kb: 60, colH: 100 };
+      var step = fit.s + fit.g, di = 0;
+      sc.groups.forEach(function (grp, gi) {
+        var cx = gi * (cw + colGap);
+        labels.push('<div class="lab" style="left:' + cx + "px;top:0;width:" + cw + 'px;white-space:normal">' + esc(grp.label) +
+          '<span class="n">' + esc(grp.count) + (grp.sub ? ", " + esc(grp.sub) : "") + "</span></div>");
+        grp.items.forEach(function (st, i) {
+          pos[st.id] = { x: cx + (i % fit.k) * step, y: labH + Math.floor(i / fit.k) * step, s: fit.s, d: Math.min(500, (di++) * 3) };
+          ord.push(st.id);
+        });
+      });
+      var by = labH + fit.colH + 18;
+      labels.push('<div class="rule" style="left:0;width:' + W + "px;top:" + by + 'px"></div>');
+      labels.push('<div class="lab compact" style="left:0;top:' + (by + 6) + 'px">' + esc(sc.band.label) + '<span class="n">' + esc(sc.band.count) + "</span></div>");
+      sc.band.items.forEach(function (st, i) {
+        pos[st.id] = { x: (i % fit.kb) * step, y: by + 6 + bandLabH + Math.floor(i / fit.kb) * step, s: fit.s, d: Math.min(500, (di++) * 3) };
+        ord.push(st.id);
+      });
+    } else if (narrow) {
+      /* phone: a one-line label above each group's marks */
+      var all = sc.band ? sc.groups.concat([sc.band]) : sc.groups;
+      var LH = 15, fitN = null;
+      for (var s3 = 22; s3 >= 3; s3 -= 0.5) {
+        var g3 = Math.max(1.5, Math.round(s3 * 0.25)), per3 = Math.max(1, Math.floor((W + g3) / (s3 + g3)));
+        var gap3 = Math.min(10, s3 * 0.6), h3 = 0;
+        all.forEach(function (x, i) { h3 += LH + Math.ceil(x.items.length / per3) * (s3 + g3) - g3 + (i ? gap3 : 0); });
+        if (sc.band) h3 += 8;
+        if (h3 <= H) { fitN = { s: s3, g: g3, per: per3, gap: gap3 }; break; }
+      }
+      fitN = fitN || { s: 3, g: 1.5, per: Math.floor(W / 4.5), gap: 3 };
+      var yN = 0, dN = 0, stN = fitN.s + fitN.g;
+      all.forEach(function (grp, gi) {
+        if (gi) yN += fitN.gap;
+        if (sc.band && grp === sc.band) {
+          labels.push('<div class="rule" style="left:0;width:' + W + "px;top:" + (yN + 2) + 'px"></div>');
+          yN += 8;
+        }
+        labels.push('<div class="lab compact" style="left:0;top:' + yN + 'px">' + esc(grp.label) + '<span class="n">' + esc(grp.count) + "</span></div>");
+        yN += LH;
+        grp.items.forEach(function (stu, i) {
+          pos[stu.id] = { x: (i % fitN.per) * stN, y: yN + Math.floor(i / fitN.per) * stN, s: fitN.s, d: Math.min(500, (dN++) * 3) };
+          ord.push(stu.id);
+        });
+        yN += Math.ceil(grp.items.length / fitN.per) * stN - fitN.g;
+      });
+    } else {
+      /* rows: label column on the left, marks flowing right */
+      var groups = sc.groups, band = sc.band;
+      var labW = Math.min(narrow ? 118 : 200, Math.max(96, W * (narrow ? 0.34 : 0.3)));
+      var f = fitRows(groups, band, W, H, labW);
+      var st2 = f.s + f.g, y = 0, d = 0;
+      var compact = (band ? groups.length + 1 : groups.length) > 8;
+      var place = function (grp, top) {
+        labels.push('<div class="lab' + (compact ? " compact" : "") + '" style="left:0;top:' + top + "px;width:" + (labW - 10) + 'px;white-space:normal">' + esc(grp.label) +
+          '<span class="n">' + esc(grp.count) + (grp.sub && !compact ? ", " + esc(grp.sub) : "") + "</span></div>");
+        grp.items.forEach(function (stu, i) {
+          pos[stu.id] = { x: labW + (i % f.per) * st2, y: top + 1 + Math.floor(i / f.per) * st2, s: f.s, d: Math.min(500, (d++) * 3) };
+          ord.push(stu.id);
+        });
+        return Math.max(Math.ceil(grp.items.length / f.per) * st2 - f.g, f.minH);
+      };
+      groups.forEach(function (grp, i) { if (i) y += f.rowGap; y += place(grp, y); });
+      if (band) {
+        y += f.rowGap + 4;
+        labels.push('<div class="rule" style="left:0;width:' + W + "px;top:" + y + 'px"></div>');
+        y += 10;
+        y += place(band, y);
+      }
+    }
+
+    /* centre the figure vertically in the stage */
+    var bottom = 0;
+    STUDIES.forEach(function (st) { var p = pos[st.id]; bottom = Math.max(bottom, p.y + p.s); });
+    var off = sc.kind === "field" ? 0 : Math.max(0, Math.round((H - bottom) * 0.4));
+    if (off) STUDIES.forEach(function (st) { pos[st.id].y += off; });
+    labelsEl.style.transform = "translateY(" + off + "px)";
+    labelsEl.innerHTML = labels.join("");
+    var dimFn = sc.dim || function () { return false; };
+    STUDIES.forEach(function (st) {
+      var p = pos[st.id], el = markOf[st.id];
+      el.style.setProperty("--x", p.x.toFixed(1) + "px");
+      el.style.setProperty("--y", p.y.toFixed(1) + "px");
+      el.style.setProperty("--s", p.s.toFixed(1) + "px");
+      el.style.setProperty("--d", (animate ? p.d : 0) + "ms");
+      el.classList.toggle("dim", dimFn(st));
     });
-    var evSel = $("#f-ev");
-    var base = STUDIES.filter(function (s) { return matches(s, "ev"); });
-    var html = '<option value="">Any (' + base.length + ")</option>", grp = "";
-    EV_OPTIONS.forEach(function (o) {
-      if (o.group !== grp) { if (grp) html += "</optgroup>"; html += '<optgroup label="' + esc(o.group) + '">'; grp = o.group; }
-      var n = base.filter(function (s) { return evMatch(s, o.value); }).length;
-      html += '<option value="' + o.value + '"' + (state.ev === o.value ? " selected" : "") + ">" + esc(o.label) + " (" + n + ")</option>";
-    });
-    evSel.innerHTML = html + "</optgroup>";
-    evSel.classList.toggle("active", !!state.ev);
-    $("#q").classList.toggle("active", !!state.q);
+    order = ord;
+    geom = pos;
+    current = Math.min(current, order.length - 1);
+    setRoving(current, false);
+    if (!animate) { void marksEl.offsetWidth; marksEl.parentNode.classList.remove("no-anim"); }
   }
 
+  /* ---- keyboard: one tab stop, arrows move between marks ---- */
+  function setRoving(i, focus) {
+    $$(".mk", marksEl).forEach(function (m) { m.tabIndex = -1; m.classList.remove("cur"); });
+    var el = markOf[order[i]];
+    if (!el) return;
+    current = i;
+    el.tabIndex = 0;
+    if (focus) { el.classList.add("cur"); el.focus({ preventScroll: true }); showTip(el); }
+  }
+  function nearest(i, dir) {
+    var a = geom[order[i]], best = -1, bd = Infinity;
+    order.forEach(function (id, j) {
+      var b = geom[id];
+      var dy = b.y - a.y;
+      if ((dir > 0 && dy <= a.s * 0.5) || (dir < 0 && dy >= -a.s * 0.5)) return;
+      var dist = Math.abs(dy) * 3 + Math.abs(b.x - a.x);
+      if (dist < bd) { bd = dist; best = j; }
+    });
+    return best;
+  }
+  marksEl.addEventListener("keydown", function (e) {
+    var i = current, n = order.length, j = -1;
+    if (e.key === "ArrowRight") j = Math.min(n - 1, i + 1);
+    else if (e.key === "ArrowLeft") j = Math.max(0, i - 1);
+    else if (e.key === "ArrowDown") j = nearest(i, 1);
+    else if (e.key === "ArrowUp") j = nearest(i, -1);
+    else if (e.key === "Home") j = 0;
+    else if (e.key === "End") j = n - 1;
+    else if (e.key === "Escape") { hideTip(); return; }
+    else return;
+    e.preventDefault();
+    if (j >= 0) setRoving(j, true);
+  });
+  marksEl.addEventListener("click", function (e) {
+    var b = e.target.closest(".mk");
+    if (!b) return;
+    var i = order.indexOf(b.getAttribute("data-id"));
+    if (i >= 0) current = i;
+    openStudy(b.getAttribute("data-id"), order, b);
+  });
+
+  /* ---- tooltip with the study's codes ---- */
+  function showTip(el) {
+    var s = byId[el.getAttribute("data-id")];
+    tip.innerHTML = "<b>" + esc(s.title) + "</b>" + esc(shortAuthors(s.authors)) + ", " + esc(s.year) + "<br>" +
+      esc(TIER_LABEL[s.tier]) + ". " + esc(cap(s.ctx)) + ". " + esc(mechLabel(s.mech)) + ".";
+    tip.hidden = false;
+    var p = geom[s.id], W = field.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+    var x = Math.min(Math.max(0, p.x - tw / 2 + p.s / 2), W - tw);
+    var y = p.y - th - 8;
+    if (y < 0) y = p.y + p.s + 8;
+    tip.style.left = x + "px";
+    tip.style.top = y + "px";
+  }
+  function hideTip() { tip.hidden = true; }
+  marksEl.addEventListener("mouseover", function (e) { var b = e.target.closest(".mk"); if (b) showTip(b); });
+  marksEl.addEventListener("mouseleave", hideTip);
+  marksEl.addEventListener("focusin", function (e) { var b = e.target.closest(".mk"); if (b) { b.classList.add("cur"); showTip(b); } });
+  marksEl.addEventListener("focusout", function (e) { var b = e.target.closest(".mk"); if (b) b.classList.remove("cur"); hideTip(); });
+
+  /* ---- steps drive the scenes ---- */
+  var steps = $$(".step");
+  function activeStep() {
+    var phone = window.innerWidth <= 760;
+    var line = window.innerHeight * (phone ? 0.78 : 0.55);
+    var act = steps[0];
+    steps.forEach(function (st) { if (st.getBoundingClientRect().top < line) act = st; });
+    return act.getAttribute("data-step");
+  }
+  var ticking = false, lastStep = null;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(syncStep);
+  }
+  function syncStep() {
+      ticking = false;
+      var s = activeStep();
+      if (s !== lastStep) {
+        lastStep = s;
+        hideTip();
+        var listOn = s === "explore" && ex.view === "list";
+        $("#listview").hidden = !listOn;
+        field.hidden = listOn;
+        if (!listOn) layout(s, !REDUCED);
+      }
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  var rz = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(rz);
+    rz = setTimeout(function () { if (!field.hidden) layout(scene, false); }, 120);
+  });
+
+  /* ---------------- Explorer controls and list view ---------------- */
+  var hlSel = $("#highlight");
+  (function () {
+    var h = '<option value="">None</option>';
+    EV_GROUPS.forEach(function (g) {
+      h += '<optgroup label="' + esc(g.title) + '">';
+      g.items.forEach(function (label, i) {
+        var n = STUDIES.filter(function (s) { return s[g.key][i] === 1; }).length;
+        h += '<option value="' + g.key + ":" + i + '">' + esc(label) + " (" + n + ")</option>";
+      });
+      h += "</optgroup>";
+    });
+    hlSel.innerHTML = h;
+  })();
+
+  var listed = [];
   function sortKey(s, k) {
     switch (k) {
       case "year": return +s.year;
       case "tier": return TIER_ORDER.indexOf(s.tier);
       case "ctx": return CTX_ORDER.indexOf(s.ctx);
       case "mech": return MECH_ORDER.indexOf(s.mech);
-      case "type": return Object.keys(TYPE_LABEL).indexOf(s.type);
       default: return s.title.toLowerCase();
     }
   }
-
-  var rowsEl = $("#rows");
-  function render() {
-    state.q = $("#q").value.trim().toLowerCase();
-    filtered = STUDIES.filter(function (s) { return matches(s, null); });
-    filtered.sort(function (a, b) {
-      var x = sortKey(a, state.sort), y = sortKey(b, state.sort);
-      if (x < y) return -state.dir;
-      if (x > y) return state.dir;
-      var ta = a.title.toLowerCase(), tb = b.title.toLowerCase();
-      return ta < tb ? -1 : ta > tb ? 1 : 0;
+  function renderList() {
+    listed = STUDIES.filter(exMatch).sort(function (a, b) {
+      var x = sortKey(a, ex.sort), y = sortKey(b, ex.sort);
+      if (x < y) return -ex.dir;
+      if (x > y) return ex.dir;
+      return a.title.toLowerCase() < b.title.toLowerCase() ? -1 : 1;
     });
-    var html = "";
-    filtered.forEach(function (s, i) {
-      html += '<tr tabindex="0" data-i="' + i + '" data-id="' + esc(s.id) + '" aria-label="' + esc(s.title) + ', open details">' +
-        '<td class="s"><div class="t">' + esc(s.title) + '</div><div class="a">' + esc(shortAuthors(s.authors)) + " &middot; " + esc(s.year) + "</div></td>" +
-        '<td class="y">' + esc(s.year) + "</td>" +
-        '<td class="ctx">' + esc(cap(s.ctx)) + "</td>" +
-        '<td class="mech">' + esc(mechLabel(s.mech)) + "</td>" +
-        '<td class="tr">' + tierBadge(s.tier) + "</td>" +
-        '<td class="ty">' + esc(TYPE_LABEL[s.type] || s.type) + "</td></tr>";
-    });
-    rowsEl.innerHTML = html;
-    $("#empty").hidden = filtered.length > 0;
-    $("#count").textContent = filtered.length + " of " + STUDIES.length + " studies";
-    $$("#studies th[data-sort]").forEach(function (th) {
+    $("#rows").innerHTML = listed.map(function (s) {
+      return '<tr tabindex="0" data-id="' + esc(s.id) + '">' +
+        '<td class="t">' + esc(s.title) + '<br><span class="muted">' + esc(shortAuthors(s.authors)) + "</span></td>" +
+        "<td>" + esc(s.year) + "</td><td>" + esc(CTX_SHORT[s.ctx]) + "</td><td>" + esc(mechLabel(s.mech)) + "</td>" +
+        '<td class="tr">' + sw(s.tier) + esc(TIER_LABEL[s.tier]) + "</td></tr>";
+    }).join("");
+    $$(".list th[data-sort]").forEach(function (th) {
       var k = th.getAttribute("data-sort");
-      th.setAttribute("aria-sort", k === state.sort ? (state.dir > 0 ? "ascending" : "descending") : "none");
+      th.setAttribute("aria-sort", k === ex.sort ? (ex.dir > 0 ? "ascending" : "descending") : "none");
     });
-    renderDist();
-    buildSelects();
   }
-
-  function renderDist() {
-    var dist = $("#dist"), legend = $("#tierLegend");
-    var parts = [], lg = "", aria = [];
-    TIER_ORDER.forEach(function (t) {
-      var n = filtered.filter(function (s) { return s.tier === t; }).length;
-      var key = t === NA ? "na" : t;
-      if (n) parts.push('<span data-tier="' + esc(key) + '" style="width:' + (100 * n / Math.max(filtered.length, 1)).toFixed(2) + '%" title="' + esc(TIER_LABEL[t]) + ": " + n + '"></span>');
-      lg += "<li>" + tierBadge(t) + ' <span class="n">' + n + "</span></li>";
-      aria.push(TIER_LABEL[t] + " " + n);
-    });
-    dist.innerHTML = parts.join("");
-    dist.setAttribute("aria-label", "Guarantee tiers of the listed studies: " + aria.join(", "));
-    legend.innerHTML = lg;
+  function updateExplorer() {
+    ex.q = $("#q").value.trim().toLowerCase();
+    var n = STUDIES.filter(exMatch).length;
+    $("#count").textContent = n + " of " + STUDIES.length + " studies";
+    renderList();
+    if (lastStep === "explore" && ex.view === "marks") layout("explore", !REDUCED);
   }
-
-  $("#q").addEventListener("input", render);
-  $$(".controls select").forEach(function (sel) {
-    sel.addEventListener("change", function () { state[sel.getAttribute("data-key")] = sel.value; render(); });
-  });
-  $("#reset").addEventListener("click", function () {
-    state.ctx = state.mech = state.tier = state.type = state.intent = state.ev = "";
-    $("#q").value = "";
-    render();
-  });
-  $$("#studies th[data-sort] button").forEach(function (b) {
+  $("#groupBy").addEventListener("change", function () { ex.group = this.value; updateExplorer(); });
+  hlSel.addEventListener("change", function () { ex.hl = this.value; updateExplorer(); });
+  $("#q").addEventListener("input", updateExplorer);
+  function setView(v) {
+    ex.view = v;
+    $("#viewMarks").setAttribute("aria-pressed", v === "marks" ? "true" : "false");
+    $("#viewList").setAttribute("aria-pressed", v === "list" ? "true" : "false");
+    $("#listview").hidden = v !== "list";
+    field.hidden = v === "list";
+    if (v === "marks") layout("explore", false);
+  }
+  $("#viewMarks").addEventListener("click", function () { setView("marks"); });
+  $("#viewList").addEventListener("click", function () { setView("list"); });
+  $$(".list th[data-sort] button").forEach(function (b) {
     b.addEventListener("click", function () {
       var k = b.parentNode.getAttribute("data-sort");
-      if (state.sort === k) state.dir = -state.dir; else { state.sort = k; state.dir = k === "year" ? -1 : 1; }
-      render();
+      if (ex.sort === k) ex.dir = -ex.dir; else { ex.sort = k; ex.dir = k === "year" ? -1 : 1; }
+      renderList();
     });
   });
-  rowsEl.addEventListener("click", function (e) {
-    var tr = e.target.closest("tr[data-i]");
-    if (tr) openStudy(+tr.getAttribute("data-i"), tr);
+  $("#rows").addEventListener("click", function (e) {
+    var tr = e.target.closest("tr[data-id]");
+    if (tr) openStudy(tr.getAttribute("data-id"), listed.map(function (s) { return s.id; }), tr);
   });
-  rowsEl.addEventListener("keydown", function (e) {
-    var tr = e.target.closest("tr[data-i]");
+  $("#rows").addEventListener("keydown", function (e) {
+    var tr = e.target.closest("tr[data-id]");
     if (!tr) return;
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStudy(+tr.getAttribute("data-i"), tr); }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStudy(tr.getAttribute("data-id"), listed.map(function (s) { return s.id; }), tr); }
     if (e.key === "ArrowDown" && tr.nextElementSibling) { e.preventDefault(); tr.nextElementSibling.focus(); }
     if (e.key === "ArrowUp" && tr.previousElementSibling) { e.preventDefault(); tr.previousElementSibling.focus(); }
   });
 
-  /* ---------------- Detail drawer ---------------- */
-  var drawer = $("#drawer"), backdrop = $("#backdrop"), dIdx = -1, dReturn = null;
-
+  /* ---------------- Study panel ---------------- */
+  var drawer = $("#drawer"), backdrop = $("#backdrop"), nav = [], navI = -1, dReturn = null;
   function codeBlock(k, valueHtml, extraHtml, q, l, afterHtml) {
-    var h = '<div class="code-block"><div class="k">' + esc(k) + '</div><div class="v">' + valueHtml + "</div>";
+    var h = '<div class="code"><div class="k">' + esc(k) + '</div><div class="v">' + valueHtml + "</div>";
     if (extraHtml) h += extraHtml;
     if (q) h += "<blockquote>" + esc(q) + "</blockquote>";
     if (l) h += '<p class="loc">' + esc(l) + "</p>";
     if (afterHtml) h += afterHtml;
     return h + "</div>";
   }
-
-  function openStudy(i, fromEl) {
-    if (i < 0 || i >= filtered.length) return;
-    dIdx = i;
+  function openStudy(id, list, fromEl) {
+    nav = list || nav;
+    navI = nav.indexOf(id);
     if (fromEl) dReturn = fromEl;
-    var s = filtered[i];
-    $$("#rows tr.current").forEach(function (r) { r.classList.remove("current"); });
-    var row = rowsEl.querySelector('tr[data-i="' + i + '"]');
-    if (row) row.classList.add("current");
-
+    var s = byId[id];
     var h = '<h3 id="d-title" tabindex="-1">' + esc(s.title) + "</h3>";
     h += '<p class="d-meta">' + esc(s.authors.split(";").map(function (x) { return x.trim(); }).join(", ")) + "</p>";
-    h += '<p class="d-meta">' + esc(s.venue) + ", " + esc(s.year) + "</p>";
-    h += '<div class="d-tags"><span class="tag">' + esc(cap(s.type)) + '</span><span class="tag">' + esc(cap(s.pub)) + "</span></div>";
-    if (s.url && /^https?:\/\//.test(s.url)) h += '<a class="d-link" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">Open the study &#8599;</a>';
-
+    h += '<p class="d-meta">' + esc(s.venue) + ", " + esc(s.year) + ". " + esc(cap(s.type)) + ". " + esc(cap(s.pub)) + ".</p>";
+    if (s.url && /^https?:\/\//.test(s.url)) h += '<a class="d-link" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">Open the study</a>';
     h += '<div class="d-section"><h4>IMGC codes</h4>';
-    h += codeBlock("Intent", esc(cap(s.intent)), "", s.intentQ, s.intentL);
+    h += codeBlock("Intent", esc(s.intent === NA ? cap(NA) : cap(s.intent)), "", s.intentQ, s.intentL);
     var mechExtra = s.mech === "other" && s.mechOther ? '<p class="extra">' + esc(s.mechOther) + "</p>" : "";
-    h += codeBlock("Mechanism", esc(s.mech === NA ? cap(NA) : cap(s.mech)), mechExtra, s.mechQ, s.mechL);
+    h += codeBlock("Mechanism", esc(cap(s.mech)), mechExtra, s.mechQ, s.mechL);
     var tierExtra = "";
     if (s.tier !== NA && s.stated) {
       tierExtra = s.stated === "none stated"
@@ -343,31 +572,25 @@
         : '<p class="extra stated">Guarantee stated:</p><blockquote>' + esc(s.stated) + "</blockquote>" +
           (s.statedL ? '<p class="loc">' + esc(s.statedL) + "</p>" : "");
     }
-    h += codeBlock("Guarantee tier", s.tier === NA ? esc(cap(NA)) : tierBadge(s.tier, true), "",
-      s.tierQ ? s.tierQ : "", s.tierL, tierExtra);
+    var tv = s.tier === NA ? esc(cap(NA)) : sw(s.tier) + esc(s.tier === "certified/distributional" ? "Certified/distributional" : TIER_LABEL[s.tier]);
+    h += codeBlock("Guarantee tier", tv, "", s.tierQ || "", s.tierL, tierExtra);
     h += codeBlock("Context", esc(cap(s.ctx)), "", s.ctxQ, s.ctxL);
     h += "</div>";
-
     EV_GROUPS.forEach(function (g) {
       var yes = s[g.key].reduce(function (a, b) { return a + b; }, 0);
       h += '<div class="d-section"><h4>' + esc(g.title) + ' <span class="muted">(' + yes + " of " + g.items.length + ' yes)</span></h4><ul class="chips">';
       g.items.forEach(function (label, j) {
         var y = s[g.key][j] === 1;
-        h += '<li class="chip ' + (y ? "yes" : "no") + '"><b>' + (y ? "YES" : "NO") + "</b>" + esc(label) + "</li>";
+        h += '<li class="' + (y ? "yes" : "no") + '"><span class="yn">' + (y ? "Yes" : "No") + "</span>" + esc(label) + "</li>";
       });
       h += "</ul></div>";
     });
-
     $("#d-body").innerHTML = h;
     $("#d-body").scrollTop = 0;
-    $("#d-pos").textContent = (i + 1) + " of " + filtered.length;
-    $("#d-prev").disabled = i === 0;
-    $("#d-next").disabled = i === filtered.length - 1;
-    if (drawer.hidden) {
-      drawer.hidden = false;
-      backdrop.hidden = false;
-      document.body.style.overflow = "hidden";
-    }
+    $("#d-pos").textContent = nav.length > 1 ? (navI + 1) + " of " + nav.length : "";
+    $("#d-prev").disabled = navI <= 0;
+    $("#d-next").disabled = navI < 0 || navI >= nav.length - 1;
+    if (drawer.hidden) { drawer.hidden = false; backdrop.hidden = false; document.body.style.overflow = "hidden"; }
     $("#d-title").focus();
     try { history.replaceState(null, "", "#study=" + encodeURIComponent(s.id)); } catch (e) { /* history API unavailable */ }
   }
@@ -375,19 +598,20 @@
     drawer.hidden = true;
     backdrop.hidden = true;
     document.body.style.overflow = "";
-    $$("#rows tr.current").forEach(function (r) { r.classList.remove("current"); });
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* history API unavailable */ }
-    var target = rowsEl.querySelector('tr[data-i="' + dIdx + '"]') || dReturn;
-    if (target) target.focus();
+    var id = nav[navI];
+    var target = (ex.view === "list" && $('#rows tr[data-id="' + id + '"]')) || (markOf[id] && !field.hidden ? markOf[id] : null) || dReturn;
+    if (target && target.classList.contains("mk")) { var i = order.indexOf(id); if (i >= 0) setRoving(i, true); }
+    else if (target) target.focus();
   }
   $("#d-close").addEventListener("click", closeStudy);
   backdrop.addEventListener("click", closeStudy);
-  $("#d-prev").addEventListener("click", function () { openStudy(dIdx - 1); });
-  $("#d-next").addEventListener("click", function () { openStudy(dIdx + 1); });
+  $("#d-prev").addEventListener("click", function () { if (navI > 0) openStudy(nav[navI - 1]); });
+  $("#d-next").addEventListener("click", function () { if (navI < nav.length - 1) openStudy(nav[navI + 1]); });
   drawer.addEventListener("keydown", function (e) {
     if (e.key === "Escape") { e.preventDefault(); closeStudy(); return; }
     if (e.key === "Tab") {
-      var f = $$('button:not([disabled]), a[href], [tabindex="0"], #d-title', drawer).filter(function (x) { return x.offsetParent !== null; });
+      var f = $$('button:not([disabled]), a[href], #d-title', drawer).filter(function (x) { return x.offsetParent !== null; });
       if (!f.length) return;
       var first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -395,7 +619,150 @@
     }
   });
 
-  /* ---------------- Survey grid ---------------- */
+  /* =====================================================================
+     Tier tool: the decision tree of the paper, one rule per tier
+     ===================================================================== */
+  var TREE_TIERS = ["exact", "certified/distributional", "DP-bounded", "approximate", "no formal guarantee"];
+  var tree = $("#tree"), reached = -1, asked = 0;
+  function buildTree() {
+    tree.innerHTML = TREE_TIERS.map(function (t, i) {
+      var L = P.ladder[i], n = STUDIES.filter(function (s) { return s.tier === t; }).length;
+      var last = i === TREE_TIERS.length - 1;
+      var marks = "";
+      for (var k = 0; k < n; k++) marks += sw(t);
+      return '<li class="node" data-i="' + i + '">' +
+        '<div class="q"><p class="q-rule">' + esc(P.rules[i]) + "</p>" +
+        (last ? '<div class="q-actions"><span class="ans" data-ans></span></div>'
+              : '<div class="q-actions"><button type="button" data-yes="' + i + '">Yes</button><button type="button" data-no="' + i + '">No</button><span class="ans" data-ans></span></div>') +
+        "</div>" +
+        '<div class="out"><h3>' + sw(t) + esc(L.tier) + "</h3><dl>" +
+        "<dt>Formal object</dt><dd>" + esc(L.object) + "</dd>" +
+        "<dt>Assumptions</dt><dd>" + esc(L.assumptions) + "</dd>" +
+        "<dt>Supports</dt><dd>" + esc(L.supports) + "</dd>" +
+        "<dt>Does not prove</dt><dd>" + esc(L.notprove) + "</dd>" +
+        "<dt>Evidence an auditor can request</dt><dd>" + esc(L.artifact) + "</dd></dl>" +
+        '<div class="tmarks" aria-hidden="true">' + marks + "</div>" +
+        '<p class="tcount">' + plural(n, "coded study", "coded studies") + "</p>" +
+        (t === "DP-bounded" ? '<p class="note">' + esc(P.dpNote.join(" ")) + "</p>" : "") +
+        "</div></li>";
+    }).join("");
+    $("#treeNotes").innerHTML = paras(P.ruleExtra) + "<p>" + esc(P.ladderNote) + "</p><p>The ladder is Table " + esc(P.refs.tierTable) + " of the paper.</p>";
+    paint();
+  }
+  function paint() {
+    $$(".node", tree).forEach(function (nd, i) {
+      nd.classList.toggle("passed", i < asked && i !== reached);
+      nd.classList.toggle("hit", i === reached);
+      nd.classList.toggle("after", reached >= 0 && i > reached);
+      $$("button", nd).forEach(function (b) { b.disabled = reached >= 0 || i !== asked; });
+      var a = $("[data-ans]", nd);
+      a.textContent = i === reached ? (i === TREE_TIERS.length - 1 ? "Reached" : "Yes") : i < asked ? "No" : "";
+    });
+    $("#treeState").textContent = reached >= 0 ? "Tier reached: " + P.ladder[reached].tier : "Rule " + (asked + 1) + " of " + TREE_TIERS.length;
+  }
+  tree.addEventListener("click", function (e) {
+    var y = e.target.closest("[data-yes]"), n = e.target.closest("[data-no]");
+    if (y) { reached = +y.getAttribute("data-yes"); }
+    else if (n) {
+      asked = +n.getAttribute("data-no") + 1;
+      if (asked === TREE_TIERS.length - 1) reached = asked;
+    } else return;
+    paint();
+    var nextBtn = reached < 0 && $('.node[data-i="' + asked + '"] [data-yes]', tree);
+    if (nextBtn) nextBtn.focus();
+    else $('.node[data-i="' + reached + '"] .out h3', tree).scrollIntoView({ block: "nearest", behavior: REDUCED ? "auto" : "smooth" });
+  });
+  $("#treeReset").addEventListener("click", function () { reached = -1; asked = 0; paint(); var b = $("[data-yes]", tree); if (b) b.focus(); });
+  buildTree();
+
+  /* =====================================================================
+     Case study: audit sheet
+     ===================================================================== */
+  (function () {
+    var h = '<p class="claim"><span class="claim-k">The claim on the model card</span>' + esc(P.claim) + "</p>";
+    h += '<table class="audit"><caption>Table ' + esc(P.refs.caseTable) + ". " + esc(P.caseCaption) + "</caption><thead><tr>" +
+      '<th scope="col">Element</th><th scope="col">Finding or code</th><th scope="col">What an auditor can inspect</th><th scope="col">What is not available</th></tr></thead><tbody>';
+    P.caseRows.forEach(function (r) {
+      h += '<tr><th scope="row">' + esc(r.element) + '</th><td data-k="Finding or code">' + esc(r.finding) + '<span class="src">' + esc(r.source) + "</span></td>" +
+        '<td data-k="What an auditor can inspect">' + esc(r.inspect) + '</td><td data-k="What is not available">' + esc(r.missing) + "</td></tr>";
+    });
+    h += "</tbody></table>";
+    $("#sheetTop").innerHTML = h;
+    h = "";
+    P.case.parts.forEach(function (p) {
+      h += '<div class="sheet-part"><h3>' + esc(p.title.replace(/\.$/, "")) + "</h3><p>" + esc(p.text) + "</p></div>";
+    });
+    if (P.case.closing) h += '<div class="sheet-part"><h3>What the case shows</h3><p>' + esc(P.case.closing) + "</p></div>";
+    $("#sheet").innerHTML = h;
+  })();
+
+  /* =====================================================================
+     Conflicting evidence, drawn from the data of the paper's figure
+     ===================================================================== */
+  function sym(el, x, y, r) {
+    if (el === "reported") return '<circle class="open" cx="' + x + '" cy="' + y + '" r="' + r + '"/>';
+    if (el === "stress") return '<path class="solid" d="M' + x + " " + (y - r - 1.5) + "L" + (x + r + 1.5) + " " + y + "L" + x + " " + (y + r + 1.5) + "L" + (x - r - 1.5) + " " + y + 'Z"/>';
+    if (el === "stress2") return '<rect class="open" x="' + (x - r) + '" y="' + (y - r) + '" width="' + 2 * r + '" height="' + 2 * r + '"/>';
+    return '<rect class="ref" x="' + (x - 2) + '" y="' + (y - 9) + '" width="4" height="18"/>';
+  }
+  function pairSvg(p, W) {
+    var padL = 14, padR = 14, y = 22;
+    var X = function (v) { return padL + (W - padL - padR) * (v - p.min) / (p.max - p.min); };
+    var pt = {};
+    p.points.forEach(function (q) { pt[q.el] = q; });
+    var s = '<svg width="' + W + '" height="58" viewBox="0 0 ' + W + ' 58" role="img" aria-label="' + esc(p.metric) + ": " + p.points.map(function (q) { return P.pairLegend[q.el] + " " + q.shown; }).join(", ") + '">';
+    s += '<line class="ax" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y + '" y2="' + y + '"/>';
+    s += '<text class="axl" x="' + padL + '" y="' + (y + 32) + '" text-anchor="middle">' + esc(String(p.min)) + "</text>";
+    s += '<text class="axl" x="' + (W - padR) + '" y="' + (y + 32) + '" text-anchor="middle">' + esc(String(p.max)) + "</text>";
+    if (pt.reference) s += sym("reference", X(pt.reference.v), y, 5) + '<text x="' + X(pt.reference.v) + '" y="' + (y - 13) + '" text-anchor="middle" class="axl">' + esc(pt.reference.shown) + "</text>";
+    var a = X(pt.reported.v), b = X(pt.stress.v);
+    if (b - a > 16) {
+      s += '<line class="arrow" x1="' + (a + 6) + '" x2="' + (b - 8) + '" y1="' + y + '" y2="' + y + '"/>';
+      s += '<path class="solid" d="M' + (b - 9) + " " + (y - 3.5) + "L" + (b - 4) + " " + y + "L" + (b - 9) + " " + (y + 3.5) + 'Z"/>';
+    }
+    if (pt.stress2) s += sym("stress2", X(pt.stress2.v), y, 4.5) + '<text x="' + X(pt.stress2.v) + '" y="' + (y + 32) + '" text-anchor="middle">' + esc(pt.stress2.shown) + "</text>";
+    s += sym("reported", a, y, 5) + sym("stress", b, y, 5);
+    s += '<text x="' + a + '" y="' + (y + 19) + '" text-anchor="middle">' + esc(pt.reported.shown) + "</text>";
+    s += '<text x="' + b + '" y="' + (y + 19) + '" text-anchor="middle">' + esc(pt.stress.shown) + "</text>";
+    return s + "</svg>";
+  }
+  function sizePairs() {
+    $$(".pchart").forEach(function (el) {
+      var W = Math.max(200, Math.floor(el.clientWidth));
+      el.innerHTML = pairSvg(P.pairs[+el.getAttribute("data-i")], W);
+    });
+  }
+  function drawPairs() {
+    var box = $("#pairs");
+    if (!P.pairsVerified) { box.innerHTML = figHtml("conflict_pairs"); return; }
+    var h = "", grp = "";
+    P.pairs.forEach(function (p, i) {
+      if (p.group !== grp) { h += '<div class="pgroup">' + esc(p.group) + "</div>"; grp = p.group; }
+      h += '<div class="prow"><div><div class="pt">' + esc(p.title) + '</div><div class="pm">' + esc(p.metric) + '</div></div><div class="pchart" data-i="' + i + '"></div></div>';
+    });
+    box.innerHTML = h;
+    sizePairs();
+    window.addEventListener("resize", function () { clearTimeout(drawPairs.t); drawPairs.t = setTimeout(sizePairs, 150); });
+    var leg = '<svg viewBox="0 0 16 14" aria-hidden="true">';
+    var L = P.pairLegend, f = P.figs.conflict_pairs;
+    var item = function (el) { return "<li>" + leg + sym(el, 8, 7, 4.5) + "</svg>" + esc(L[el]) + "</li>"; };
+    $("#pairsFoot").innerHTML = "<ul>" + item("reported") + item("stress") + item("stress2") + item("reference") + "</ul>" +
+      "<p><b>Figure " + esc(f.number) + ".</b> " + esc(f.caption) + ' <button type="button" class="textbtn" data-fig="conflict_pairs">See the figure as printed</button></p>';
+  }
+  function fmt(v) { return String(v); }
+  drawPairs();
+  (function () {
+    $("#ctabTitle").textContent = "Table " + P.refs.conflictTable + ". " + P.conflictTableCaption;
+    var h = '<thead><tr><th scope="col">Claim and reported result</th><th scope="col">Counter-evidence and reported result</th><th scope="col">What differs</th><th scope="col">Where the results differ</th></tr></thead><tbody>';
+    P.conflictRows.forEach(function (r) {
+      h += "<tr><td>" + esc(r.claim) + "</td><td>" + esc(r.counter) + "</td><td>" + esc(r.differs) + "</td><td>" + esc(r.where) + "</td></tr>";
+    });
+    $("#ctable").innerHTML = h + "</tbody>";
+  })();
+
+  /* =====================================================================
+     Survey comparison matrix
+     ===================================================================== */
   var CRIT_GROUPS = [["Settings covered", 5], ["Organization", 3], ["Evidence", 3], ["Method", 2]];
   var CRIT_SHORT = ["Centralized", "Federated", "Graph", "LLM", "Generative", "Target vs. mechanism", "Guarantee axis", "Context axis",
     "Formal vs. empirical", "Audit evidence", "Threats", "Search protocol", "Inter-coder agreement"];
@@ -417,24 +784,12 @@
   var CODE_LABEL = { full: "Full", partial: "Partial", absent: "Absent" };
   var groupStart = {};
   (function () { var c = 0; CRIT_GROUPS.forEach(function (g) { groupStart[c] = true; c += g[1]; }); })();
-
-  function splitSurvey(name) {
-    var m = name.match(/^(.*?\(\d{4}\)),\s*(.*)$/);
-    return m ? [m[1], m[2]] : [name, ""];
-  }
-
+  function splitSurvey(name) { var m = name.match(/^(.*?\(\d{4}\)),\s*(.*)$/); return m ? [m[1], m[2]] : [name, ""]; }
   function buildGrid() {
-    var g = $("#sgrid");
     var h = '<caption class="sr-only">Survey comparison. Each cell is a button that shows its evidence below the table.</caption><thead><tr class="grp"><th class="sv" scope="col" rowspan="2">Survey</th>';
-    var c = 0;
-    CRIT_GROUPS.forEach(function (gr) {
-      h += '<th scope="colgroup" colspan="' + gr[1] + '" class="sep-l">' + esc(gr[0]) + "</th>";
-      c += gr[1];
-    });
+    CRIT_GROUPS.forEach(function (gr) { h += '<th scope="colgroup" colspan="' + gr[1] + '" class="sep">' + esc(gr[0]) + "</th>"; });
     h += "</tr><tr>";
-    CRIT_SHORT.forEach(function (n, j) {
-      h += '<th scope="col" class="crit' + (groupStart[j] ? " sep-l" : "") + '" title="' + esc(RULES[j][0]) + '">' + esc(n) + "</th>";
-    });
+    CRIT_SHORT.forEach(function (n, j) { h += '<th scope="col" class="' + (groupStart[j] ? "sep" : "") + '" title="' + esc(RULES[j][0]) + '">' + esc(n) + "</th>"; });
     h += "</tr></thead><tbody>";
     var idx = 0;
     SV.groups.forEach(function (gr) {
@@ -443,27 +798,26 @@
     });
     for (; idx < SV.surveys.length; idx++) h += surveyRow(SV.surveys[idx], idx, true);
     h += '<tr class="totals"><th class="sv" scope="row">Surveys with full coverage (of 15)</th>';
-    SV.fullCounts.forEach(function (n, j) { h += '<td class="' + (groupStart[j] ? "sep-l" : "") + '">' + n + "</td>"; });
-    h += "</tr></tbody>";
-    g.innerHTML = h;
+    SV.fullCounts.forEach(function (n, j) { h += '<td class="' + (groupStart[j] ? "sep" : "") + '">' + n + "</td>"; });
+    $("#sgrid").innerHTML = h + "</tr></tbody>";
   }
   function surveyRow(s, si, ours) {
     var nm = splitSurvey(s.name);
-    var h = '<tr' + (ours ? ' class="ours"' : "") + '><th class="sv" scope="row">' + esc(nm[0]) + (nm[1] ? "<small>" + esc(nm[1]) + "</small>" : "") + "</th>";
+    var h = "<tr" + (ours ? ' class="ours"' : "") + '><th class="sv" scope="row">' + esc(nm[0]) + (nm[1] ? "<small>" + esc(nm[1]) + "</small>" : "") + "</th>";
     s.cells.forEach(function (cell, j) {
-      h += '<td class="cell' + (groupStart[j] ? " sep-l" : "") + '"><button type="button" aria-pressed="false" data-s="' + si + '" data-c="' + j + '" aria-label="' +
-        esc(nm[0] + ", " + CRIT_SHORT[j] + ": " + CODE_LABEL[cell.c]) + '"><span class="code-mark ' + cell.c + '" aria-hidden="true"></span></button></td>';
+      h += '<td class="cell' + (groupStart[j] ? " sep" : "") + '"><button type="button" aria-pressed="false" data-s="' + si + '" data-c="' + j + '" aria-label="' +
+        esc(nm[0] + ", " + CRIT_SHORT[j] + ": " + CODE_LABEL[cell.c]) + '"><span class="cm ' + cell.c + '" aria-hidden="true"></span></button></td>';
     });
     return h + "</tr>";
   }
   function showCell(si, j) {
     var s = SV.surveys[si], cell = s.cells[j], nm = splitSurvey(s.name);
-    var h = "<h3>" + esc(nm[0]) + "</h3>" + (nm[1] ? '<p class="sub-t">' + esc(nm[1]) + "</p>" : "");
-    h += '<div class="code-line"><span class="code-mark ' + cell.c + '" aria-hidden="true"></span>' + esc(CRIT_SHORT[j]) + ": " + esc(CODE_LABEL[cell.c]) + "</div>";
-    h += '<p class="rule"><strong>' + esc(RULES[j][0]) + ".</strong> Full: " + esc(RULES[j][1]) + ". Partial: " + esc(RULES[j][2]) + ".</p>";
+    var h = "<h3>" + esc(nm[0]) + "</h3>" + (nm[1] ? '<p class="stitle">' + esc(nm[1]) + "</p>" : "");
+    h += '<p class="codeline"><span class="cm ' + cell.c + '" aria-hidden="true"></span>' + esc(CRIT_SHORT[j]) + ": " + esc(CODE_LABEL[cell.c]) + "</p>";
+    h += '<p class="crule">' + esc(RULES[j][0]) + ". Full: " + esc(RULES[j][1]) + ". Partial: " + esc(RULES[j][2]) + ".</p>";
     if (cell.c === "absent") {
       var terms = (cell.t || "").split(";").map(function (x) { return x.trim(); }).filter(Boolean);
-      h += "<p><strong>Terms searched in the survey's text</strong></p><ul class=\"terms\">" + terms.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>";
+      h += "<p>Terms searched in the survey's text:</p><ul class=\"terms\">" + terms.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>";
     } else {
       if (cell.q) h += "<blockquote>" + esc(cell.q) + "</blockquote>";
       else if (s.name === "This paper") h += '<p class="muted">The authors\' own assessment. The location gives the part of this paper that meets the criterion.</p>';
@@ -475,10 +829,7 @@
     if (btn) btn.setAttribute("aria-pressed", "true");
   }
   buildGrid();
-  $("#sgrid").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-s]");
-    if (b) showCell(+b.getAttribute("data-s"), +b.getAttribute("data-c"));
-  });
+  $("#sgrid").addEventListener("click", function (e) { var b = e.target.closest("button[data-s]"); if (b) showCell(+b.getAttribute("data-s"), +b.getAttribute("data-c")); });
   $("#sgrid").addEventListener("keydown", function (e) {
     var b = e.target.closest("button[data-s]");
     if (!b) return;
@@ -494,22 +845,18 @@
     var t = $("#bibtex").textContent, b = this;
     function done() { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy BibTeX"; }, 1600); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () {});
-    else {
-      var r = document.createRange(); r.selectNodeContents($("#bibtex"));
-      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-      try { document.execCommand("copy"); done(); } catch (e) { /* ignore */ }
-    }
   });
 
   /* ---------------- Start ---------------- */
-  render();
+  renderList();
+  lastStep = null;
+  onScroll();
   var m = location.hash.match(/^#study=(.+)$/);
-  if (m) {
+  if (m && byId[decodeURIComponent(m[1])]) {
     var id = decodeURIComponent(m[1]);
-    var i = filtered.findIndex(function (s) { return s.id === id; });
-    if (i >= 0) {
-      $("#explore").scrollIntoView();
-      openStudy(i, rowsEl.querySelector('tr[data-i="' + i + '"]'));
-    }
+    $("#explore-step").scrollIntoView();
+    openStudy(id, STUDIES.map(function (s) { return s.id; }), null);
   }
+  /* exposed for the page checks only */
+  window.__stage = { layout: layout, sync: syncStep, labels: function () { return $$(".lab", labelsEl).map(function (l) { return l.textContent; }); } };
 })();
