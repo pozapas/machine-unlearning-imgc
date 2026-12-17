@@ -340,7 +340,8 @@
     if (s.tier !== NA && s.stated) {
       tierExtra = s.stated === "none stated"
         ? '<p class="extra stated">Guarantee stated: none stated</p>'
-        : '<p class="extra stated">Guarantee stated:</p><blockquote>' + esc(s.stated) + "</blockquote>";
+        : '<p class="extra stated">Guarantee stated:</p><blockquote>' + esc(s.stated) + "</blockquote>" +
+          (s.statedL ? '<p class="loc">' + esc(s.statedL) + "</p>" : "");
     }
     h += codeBlock("Guarantee tier", s.tier === NA ? esc(cap(NA)) : tierBadge(s.tier, true), "",
       s.tierQ ? s.tierQ : "", s.tierL, tierExtra);
