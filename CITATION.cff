@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this data or site, please cite the paper."
+title: "Machine Unlearning as an Auditable System Capability: companion site and data"
+type: dataset
+repository-code: "https://github.com/pozapas/machine-unlearning-imgc"
+url: "https://pozapas.github.io/machine-unlearning-imgc/"
+license: [MIT, CC-BY-4.0]
+authors:
+  - given-names: Gaurab
+    family-names: Chhetri
+    affiliation: Texas State University
+  - given-names: Shamyo
+    family-names: Brotee
+    affiliation: Texas State University
+  - given-names: Amir
+    family-names: Rafe
+    affiliation: Texas State University
+  - given-names: Anandi
+    family-names: Dutta
+    affiliation: Texas State University
+  - given-names: Subasish
+    family-names: Das
+    affiliation: Texas State University
+preferred-citation:
+  type: unpublished
+  title: "Machine Unlearning as an Auditable System Capability: An Evidence Synthesis Across Intent, Mechanism, Guarantee, and Context"
+  notes: "Manuscript under review"
+  year: 2026
+  authors:
+    - given-names: Gaurab
+      family-names: Chhetri
+    - given-names: Shamyo
+      family-names: Brotee
+    - given-names: Amir
+      family-names: Rafe
+    - given-names: Anandi
+      family-names: Dutta
+    - given-names: Subasish
+      family-names: Das
