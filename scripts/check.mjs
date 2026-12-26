@@ -1,5 +1,5 @@
 // Checks that the data files load, that every study is complete, and that the counts quoted
-// in the paper's text (data/paper.js -> numbers) match the coded studies.
+// in the paper's text (data/paper.js -> numbers) and in the site's headlines match the coded studies.
 // Run with: node scripts/check.mjs
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -42,6 +42,12 @@ expect(gm.length === N.gradient[0] && formal(gm) === N.gradient[1], `gradient ma
 const rec = (l) => l.filter((s) => s.ver[4] === 1).length;
 expect(rec(methods) === N.recovery_methods, `recovery tests in method studies: ${rec(methods)} vs paper ${N.recovery_methods}`);
 expect(rec(studies.filter((s) => s.type !== METHOD)) === N.recovery_nomethods, `recovery tests in other studies differ from paper`);
+
+// headlines written into index.html
+const auditLog = studies.filter((s) => s.ver[7] === 1).length;
+expect(auditLog === 1, `index.html says one study reports an audit log, the data has ${auditLog}`);
+const largest = Math.max(...[...new Set(methods.map((s) => s.mech))].map((m) => methods.filter((s) => s.mech === m).length));
+expect(gm.length === largest, `index.html calls gradient manipulation the largest family, but another family has ${largest} studies`);
 
 expect(surveys.surveys.length === 16, `expected 15 surveys plus this paper, found ${surveys.surveys.length}`);
 for (const s of surveys.surveys) expect(s.cells.length === surveys.criteria.length, `${s.name}: ${s.cells.length} cells`);

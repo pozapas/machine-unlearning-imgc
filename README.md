@@ -15,7 +15,17 @@ The paper codes 132 machine unlearning studies on four axes, IMGC:
 | **G**uarantee | What is proved or measured about the result | exact, certified/distributional, DP-bounded, approximate, no formal guarantee |
 | **C**ontext | Where the method operates | centralized, federated, graph, LLM/foundation-model |
 
-Every code is stored with the quotation and the location in the source study that support it. The site shows those codes, the guarantee decision tree, the audit of a released unlearned model, the stress-test evidence and the survey comparison. The data files in [`data/`](data/) are the tables of the paper's supplementary material.
+![The 132 coded studies as squares, colored by guarantee tier](assets/img/social.png)
+
+Every code is stored with the quotation and the location in the source study that support it. On the site you can:
+
+- filter the four axes against each other and see which studies remain
+- browse the evidence-gap map, open any study, and download the current selection as CSV
+- read which evidence each guarantee tier reports, and jump from a count to its studies
+- classify a method with the paper's decision tree
+- follow the audit of a released unlearned model, the stress tests and the survey comparison
+
+The data files in [`data/`](data/) are the tables of the paper's supplementary material.
 
 ## Repository layout
 
@@ -71,7 +81,7 @@ node scripts/export-data.mjs   # rewrite data/studies.csv, studies.json and surv
 node scripts/check.mjs         # validate the data and the numbers quoted from the paper
 ```
 
-`check.mjs` confirms that every study has all its codes, that the counts quoted in `data/paper.js` match the coded data, that the survey totals add up, and that every figure and export file exists. It runs on every push through [GitHub Actions](.github/workflows/check.yml). Run `export-data.mjs` after editing `data/studies.js` or `data/surveys.js`, then commit the regenerated files.
+`check.mjs` confirms that every study has all its codes, that the counts quoted in `data/paper.js` and in the site's headlines match the coded data, that the survey totals add up, and that every figure and export file exists. It runs on every push through [GitHub Actions](.github/workflows/check.yml). Run `export-data.mjs` after editing `data/studies.js` or `data/surveys.js`, then commit the regenerated files.
 
 ## Deployment
 
@@ -104,6 +114,6 @@ Code is released under the MIT License and the data and figures under CC BY 4.0.
 | [GSAP](https://gsap.com) 3.13 (core, ScrollTrigger, SplitText) | headline and scroll animation | [GSAP Standard License](https://gsap.com/standard-license), free for this use |
 | [Phosphor Icons](https://phosphoricons.com) | inline icons | MIT |
 | [Archivo](https://github.com/Omnibus-Type/Archivo) | display and text type | SIL Open Font License 1.1 |
-| [Geist Mono](https://github.com/vercel/geist-font) | figures and codes | SIL Open Font License 1.1 |
+| [Geist Mono](https://github.com/vercel/geist-font) | source locations and BibTeX | SIL Open Font License 1.1 |
 
-The tier colours follow the Okabe-Ito palette, which is colour-blind safe, and match the paper's figures.
+The tier colors follow the Okabe-Ito palette, which is color-blind safe, and match the paper's figures.

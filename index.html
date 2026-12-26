@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Machine Unlearning as an Auditable System Capability</title>
 <meta name="description" content="Companion site for the IMGC evidence synthesis: 132 machine unlearning studies coded by intent, mechanism, guarantee and context, with the quotation behind every code.">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0b0c0e">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f7f8">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Unlearning, audited. Machine Unlearning as an Auditable System Capability">
 <meta property="og:description" content="132 machine unlearning studies coded on four axes (Intent, Mechanism, Guarantee, Context), with the quotation behind every code.">
@@ -15,13 +15,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=9">
+<link rel="stylesheet" href="assets/css/style.css?v=20">
 <script>
   (function () {
     var t = null;
     try { t = localStorage.getItem("theme"); } catch (e) {}
-    if (!t) t = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", t);
+    document.documentElement.setAttribute("data-theme", t === "dark" ? "dark" : "light");
     document.documentElement.classList.add("js");
   })();
 </script>
@@ -38,6 +37,7 @@
   <symbol id="i-copy" viewBox="0 0 256 256" fill="currentColor"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></symbol>
   <symbol id="i-download-simple" viewBox="0 0 256 256" fill="currentColor"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></symbol>
   <symbol id="i-github-logo" viewBox="0 0 256 256" fill="currentColor"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></symbol>
   <symbol id="i-magnifying-glass" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></symbol>
   <symbol id="i-moon" viewBox="0 0 256 256" fill="currentColor"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 256 256" fill="currentColor"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></symbol>
@@ -54,6 +54,7 @@
     <nav class="nav" id="nav" aria-label="Sections">
       <a href="#framework" data-sec="framework">Framework</a>
       <a href="#corpus" data-sec="corpus">Corpus</a>
+      <a href="#evidence" data-sec="evidence">Evidence</a>
       <a href="#classify" data-sec="classify">Classify</a>
       <a href="#case" data-sec="case">Case study</a>
       <a href="#stress" data-sec="stress">Stress tests</a>
@@ -62,61 +63,35 @@
       <span class="nav-ind" id="navInd" aria-hidden="true"></span>
     </nav>
     <a class="btn btn-small bar-cite" href="#cite">Cite</a>
-    <button class="iconbtn theme" id="themeToggle" type="button" aria-label="Switch to light theme">
+    <button class="iconbtn theme" id="themeToggle" type="button" aria-label="Switch to dark theme">
       <svg class="i-sun" aria-hidden="true"><use href="#i-sun"/></svg>
       <svg class="i-moon" aria-hidden="true"><use href="#i-moon"/></svg>
     </button>
+    <button class="iconbtn menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-label="Open the menu"><svg aria-hidden="true"><use href="#i-list"/></svg></button>
   </div>
   <div class="progress" aria-hidden="true"></div>
 </header>
+<dialog class="menu" id="menu" aria-label="Sections">
+  <button class="iconbtn menu-close" id="menuClose" type="button" aria-label="Close the menu"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+  <nav aria-label="All sections">
+    <a href="#abstract">Abstract</a><a href="#framework">Framework</a><a href="#corpus">Corpus</a><a href="#evidence">Evidence</a><a href="#classify">Classify</a>
+    <a href="#case">Case study</a><a href="#stress">Stress tests</a><a href="#figures">Figures</a><a href="#surveys">Surveys</a><a href="#cite">Cite and data</a>
+  </nav>
+</dialog>
 
 <main>
-  <!-- ============ The story: one stage of 132 squares; the chapters scroll past it ============ -->
+  <!-- ============ The story: a wall of 132 squares that rearranges itself as the chapters scroll past ============ -->
   <section class="story" id="top" aria-label="The coded studies">
-    <div class="steps">
-      <div class="step step-hero" data-step="hero">
-        <p class="eyebrow hero-in" style="--i:0">Evidence synthesis · Manuscript under review, 2026</p>
-        <p class="display" id="display" aria-hidden="true"><span class="dl">Unlearning,</span> <span class="dl">audited.</span></p>
-        <h1 class="title hero-in" style="--i:2">Machine Unlearning as an Auditable System Capability: An Evidence Synthesis Across Intent, Mechanism, Guarantee, and Context</h1>
-        <p class="lede hero-in" style="--i:3">We coded <span class="num" data-count="132">132</span> machine unlearning studies on four axes and kept the quotation behind every code.</p>
-        <div class="actions hero-in" style="--i:4">
-          <a class="btn btn-primary" href="#corpus">Explore the corpus<svg aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-          <a class="btn btn-ghost" href="#abstract">Read the abstract</a>
-        </div>
-        <p class="authors hero-in" style="--i:5">Gaurab Chhetri, Shamyo Brotee, Amir Rafe, Anandi Dutta, and Subasish Das<span>Texas State University, San Marcos, Texas, USA</span></p>
-      </div>
-
-      <div class="step" data-step="ladder">
-        <h2>Five tiers of guarantee</h2>
-        <div class="stats" id="stat-ladder"></div>
-        <div class="step-text"><p>Each study is coded with the strongest guarantee it reaches, from a proof of equality to retraining down to no formal guarantee at all.</p></div>
-        <div class="step-text" data-text="s2"></div>
-      </div>
-      <div class="step" data-step="context">
-        <h2>Formal guarantees cluster in centralized work</h2>
-        <div class="stats" id="stat-context"></div>
-        <div class="step-text" data-text="s3"></div>
-        <p class="step-note">Formal tiers are exact, certified and DP-bounded. Gray squares below the rule propose no method.</p>
-      </div>
-      <div class="step" data-step="mechanism">
-        <h2>The largest family has no formal tier</h2>
-        <div class="stats" id="stat-mechanism"></div>
-        <div class="step-text" data-text="s4"></div>
-      </div>
-      <div class="step" data-step="recovery">
-        <h2>Few studies test whether forgotten content returns</h2>
-        <div class="stats" id="stat-recovery"></div>
-        <div class="step-text" data-text="s5"></div>
-        <p class="step-note">Solid squares report relearning, resurgence or adversarial prompting. Faded squares do not.</p>
-        <a class="btn btn-ghost step-cta" href="#corpus">Explore every study<svg aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-      </div>
-    </div>
-
     <div class="stage-col">
-      <div class="stage" id="stage">
-        <div class="stage-head">
+      <div class="stage is-hero" id="stage">
+        <div class="field" id="field" role="group" aria-label="Coded studies. Use the arrow keys to move between studies and Enter to open one.">
+          <div class="labels" id="labels" aria-hidden="true"></div>
+          <div class="marks intro" id="marks"></div>
+          <div class="scan" id="scan" aria-hidden="true"><span class="scan-read"></span></div>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+        <div class="stage-head" id="stageHead">
           <ol class="rail" id="rail" aria-label="Chapters">
-            <li><button type="button" data-go="hero">Audit</button></li>
             <li><button type="button" data-go="ladder">Tiers</button></li>
             <li><button type="button" data-go="context">Context</button></li>
             <li><button type="button" data-go="mechanism">Mechanism</button></li>
@@ -124,34 +99,85 @@
           </ol>
           <p class="stage-title" id="stageTitle" aria-live="polite"></p>
         </div>
-        <div class="field" id="field" role="group" aria-label="Coded studies. Use the arrow keys to move between studies and Enter to open one.">
-          <div class="labels" id="labels" aria-hidden="true"></div>
-          <div class="marks intro unscanned" id="marks"></div>
-          <div class="scan" id="scan" aria-hidden="true"><span class="scan-read" id="scanRead"></span></div>
-          <div class="tip" id="tip" hidden></div>
-        </div>
         <ul class="legend" id="legend" aria-label="Guarantee tiers"></ul>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step step-hero" data-step="hero">
+        <div class="hero-text" id="heroText">
+          <p class="display" id="display" aria-hidden="true">Unlearning, audited.</p>
+          <div class="hero-row">
+            <h1 class="title hero-in" style="--i:1">Machine Unlearning as an Auditable System Capability: An Evidence Synthesis Across Intent, Mechanism, Guarantee, and Context</h1>
+            <div class="hero-in" style="--i:2">
+              <p class="lede">We coded 132 machine unlearning studies on four axes and kept the quotation behind every code.</p>
+              <div class="actions">
+                <a class="btn btn-primary" href="#corpus">Explore the corpus<svg aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+                <a class="btn btn-ghost" href="#abstract">Read the abstract</a>
+              </div>
+            </div>
+            <p class="authors hero-in" style="--i:3">Gaurab Chhetri, Shamyo Brotee, Amir Rafe, Anandi Dutta, and Subasish Das<span>Texas State University. Manuscript under review, 2026.</span></p>
+          </div>
+        </div>
+        <div class="phone-stage" data-phone="hero"></div>
+      </div>
+
+      <div class="step" data-step="ladder">
+        <h2>Five tiers of guarantee</h2>
+        <div class="stats" id="stat-ladder"></div>
+        <div class="step-text"><p>Each study is coded with the strongest guarantee it reaches, from a proof of equality to retraining down to no formal guarantee at all.</p></div>
+        <div class="phone-stage" data-phone="ladder"></div>
+      </div>
+      <div class="step" data-step="context">
+        <h2>Formal guarantees cluster in centralized work</h2>
+        <div class="stats" id="stat-context"></div>
+        <p class="step-note">Formal tiers are exact, certified and DP-bounded. Gray squares below the rule propose no method.</p>
+        <div class="phone-stage" data-phone="context"></div>
+      </div>
+      <div class="step" data-step="mechanism">
+        <h2>The largest family has no formal tier</h2>
+        <div class="stats" id="stat-mechanism"></div>
+        <div class="step-text" data-text="s4"></div>
+        <div class="phone-stage" data-phone="mechanism"></div>
+      </div>
+      <div class="step" data-step="recovery">
+        <h2>Few studies test whether forgotten content returns</h2>
+        <div class="stats" id="stat-recovery"></div>
+        <div class="step-text" data-text="s5"></div>
+        <div class="phone-stage" data-phone="recovery"></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ Framework ============ -->
-  <section class="sec sec-framework" id="framework">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 class="split">Four questions for every unlearning claim</h2>
-        <p class="lead reveal">IMGC asks what is removed, how the model is changed, what is proved or measured about the result, and where the method operates. The bars count the coded corpus on each axis.</p>
-      </div>
-      <div class="axes" id="axes" aria-label="The four IMGC axes in the coded corpus"></div>
-      <div class="abs-grid" id="abstract">
-        <div>
-          <h3 class="kicker">Abstract</h3>
-          <p class="abstract reveal" data-text="abstract"></p>
-        </div>
+  <!-- ============ Abstract ============ -->
+  <section class="sec sec-abstract" id="abstract">
+    <div class="wrap abs-grid">
+      <div>
+        <h2 class="split">Abstract</h2>
         <aside class="caveat reveal" aria-label="Scope of the counts">
           <h3>Scope of the counts</h3>
           <div data-text="caveat"></div>
         </aside>
+      </div>
+      <p class="abstract reveal" data-text="abstract"></p>
+    </div>
+  </section>
+
+  <!-- ============ Framework: the four axes filter each other ============ -->
+  <section class="sec sec-framework" id="framework">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="split">Four questions for every unlearning claim</h2>
+        <p class="lead reveal">IMGC asks what is removed, how the model is changed, what is proved or measured about the result, and where the method operates. Pick a code on any axis and the other three recount.</p>
+      </div>
+      <div class="axes" id="axes" role="group" aria-label="The four IMGC axes in the coded corpus"></div>
+      <div class="ax-result">
+        <div class="strip" id="axStrip" aria-hidden="true"></div>
+        <div class="ax-line">
+          <p class="ax-count" id="axCount" aria-live="polite"></p>
+          <div class="ftags" id="axTags"></div>
+          <a class="btn btn-small" id="axGo" href="#toolbar">See them in the corpus<svg aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </div>
       </div>
     </div>
   </section>
@@ -161,19 +187,22 @@
     <div class="wrap">
       <div class="sec-head">
         <h2 class="split">The corpus, one square per study</h2>
-        <p class="lead reveal">Group, highlight or search the 132 coded studies. Open any study to read the quotation and location behind each of its codes.</p>
+        <p class="lead reveal">The map places all 132 studies by mechanism and context, so an empty cell is a gap in the evidence. Open any square to read the quotation and location behind each of its codes.</p>
       </div>
       <div class="toolbar reveal" id="toolbar">
         <div class="tb-row">
           <label class="search"><span class="sr-only">Search studies</span><svg aria-hidden="true"><use href="#i-magnifying-glass"/></svg><input id="q" type="search" placeholder="Search by title, author or venue" autocomplete="off"></label>
-          <div class="seg" role="group" aria-label="View">
-            <button type="button" id="viewMarks" aria-pressed="true">Squares</button>
+          <div class="seg" id="viewSeg" data-v="map" role="group" aria-label="View">
+            <button type="button" id="viewMap" aria-pressed="true">Map</button>
+            <button type="button" id="viewMarks" aria-pressed="false">Groups</button>
             <button type="button" id="viewList" aria-pressed="false">List</button>
             <span class="seg-ind" aria-hidden="true"></span>
           </div>
         </div>
         <div class="tb-row tb-wrap">
-          <div class="chips-group" role="radiogroup" aria-label="Group by" id="groupBy">
+          <ul class="legend legend-btns" id="xlegend" aria-label="Filter by guarantee tier"></ul>
+          <label class="hl"><span>Highlight</span><span class="select"><select id="highlight"></select><svg aria-hidden="true"><use href="#i-caret-down"/></svg></span></label>
+          <div class="chips-group" role="radiogroup" aria-label="Group by" id="groupBy" hidden>
             <span class="cg-label" aria-hidden="true">Group by</span>
             <button type="button" role="radio" aria-checked="true" data-g="ctx">Context</button>
             <button type="button" role="radio" aria-checked="false" data-g="mech">Mechanism</button>
@@ -182,15 +211,14 @@
             <button type="button" role="radio" aria-checked="false" data-g="type">Study type</button>
             <button type="button" role="radio" aria-checked="false" data-g="year">Year</button>
           </div>
-          <label class="hl"><span>Highlight</span><span class="select"><select id="highlight"></select><svg aria-hidden="true"><use href="#i-caret-down"/></svg></span></label>
         </div>
       </div>
       <div class="xstage">
-        <div class="xhead"><p class="count" id="count" aria-live="polite">132 of 132 studies</p><ul class="legend legend-inline" id="xlegend" aria-label="Guarantee tiers"></ul></div>
-        <div class="field xfield" id="xfield" role="group" aria-label="Coded studies in the explorer. Use the arrow keys to move between studies and Enter to open one.">
+        <div class="xhead"><p class="count" id="count" aria-live="polite">132 of 132 studies</p><div class="ftags" id="xTags"></div><button type="button" class="btn btn-small" id="exportCsv"><svg aria-hidden="true"><use href="#i-download-simple"/></svg><span>Download as CSV</span></button></div>
+        <div class="xscroll"><div class="field xfield" id="xfield" role="group" aria-label="Coded studies in the explorer. Use the arrow keys to move between studies and Enter to open one.">
           <div class="labels" id="xlabels" aria-hidden="true"></div>
           <div class="marks" id="xmarks"></div>
-          <div class="tip" id="xtip" hidden></div>
+          <div class="tip" id="xtip" hidden></div></div>
         </div>
         <div class="listview" id="listview" hidden>
           <table class="list">
@@ -204,46 +232,61 @@
             </tr></thead>
             <tbody id="rows"></tbody>
           </table>
-          <p class="empty" id="listEmpty" hidden>No study matches. Clear the search or set Highlight to None.</p>
+          <p class="empty" id="listEmpty" hidden>No study matches. Clear the search or remove a filter.</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ Evidence by tier (Figure 2 of the paper, interactive) ============ -->
+  <section class="sec sec-evidence" id="evidence">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="split">One study in 132 reports an audit log</h2>
+        <p class="lead reveal">What the studies report, by guarantee tier. A dot's area is the share of the tier's studies, and the number is the count. Select a dot to see those studies on the map.</p>
+      </div>
+      <div class="seg seg-wide" id="evSeg" data-v="0" role="group" aria-label="Evidence type">
+        <button type="button" data-ev="0" aria-pressed="true">Verification</button>
+        <button type="button" data-ev="1" aria-pressed="false">Access</button>
+        <button type="button" data-ev="2" aria-pressed="false">Evaluation</button>
+        <span class="seg-ind" aria-hidden="true"></span>
+      </div>
+      <table class="evgrid" id="evGrid"></table>
     </div>
   </section>
 
   <!-- ============ Classify a claim ============ -->
   <section class="sec sec-classify" id="classify">
     <div class="wrap">
-      <div class="classify-grid">
-        <div class="classify-intro">
-          <div class="sec-head">
-          <h2 class="split">Classify a claim</h2>
-          <p class="lead reveal">The guarantee tier follows a decision tree that stops at the first rule that applies. Take an unlearning method you know and answer the rules in order.</p>
-          </div>
-          <div class="tree-notes reveal" id="treeNotes"></div>
-        </div>
-        <div class="wizard reveal" id="wizard">
-          <ol class="wz-progress" id="wzProgress" aria-hidden="true"></ol>
-          <div class="wz-viewport" id="wzViewport" aria-live="polite"></div>
-        </div>
+      <div class="sec-head">
+        <h2 class="split">Classify a claim</h2>
+        <p class="lead reveal">The guarantee tier follows a decision tree that stops at the first rule that applies. Take an unlearning method you know and answer the rules in order.</p>
       </div>
-      <div class="ladder" id="ladder" role="list" aria-label="The guarantee ladder, Table 3 of the paper"></div>
+      <div class="classify-grid">
+        <div class="wizard" id="wizard">
+          <div class="wz-viewport" id="wzViewport" aria-live="polite"></div>
+          <div class="tree-notes" id="treeNotes"></div>
+        </div>
+        <div class="ladder" id="ladder" aria-label="The guarantee ladder, Table 3 of the paper"></div>
+      </div>
     </div>
   </section>
 
   <!-- ============ Case study ============ -->
   <section class="sec sec-case" id="case">
     <div class="wrap">
-      <div class="sec-head">
-        <h2 class="split">An audit, in public</h2>
-        <p class="lead reveal" data-text="caseIntro"></p>
-      </div>
-      <div class="desk">
-        <article class="dossier" id="dossier" aria-label="Audit file"></article>
-        <div class="desk-side">
-          <div class="sheet" id="sheet"></div>
+      <div class="case-top">
+        <div class="sec-head">
+          <h2 class="split">Auditing a released model</h2>
+          <p class="lead reveal" data-text="caseIntro"></p>
         </div>
+        <figure class="attack" id="attack"></figure>
       </div>
-      <div class="case-fig" id="caseFig"></div>
+      <article class="dossier" id="dossier" aria-label="Audit file"></article>
+      <div class="reading" id="reading">
+        <div class="rd-tabs" id="rdTabs" role="tablist" aria-orientation="vertical" aria-label="The audit in the paper's words"></div>
+        <div class="rd-body" id="rdBody" role="tabpanel" tabindex="0"></div>
+      </div>
     </div>
   </section>
 
@@ -252,7 +295,7 @@
     <div class="stress-pin" id="stressPin">
       <div class="wrap">
         <div class="sec-head">
-          <h2 class="split">Stress breaks claims</h2>
+          <h2 class="split">Forgetting weakens under stress</h2>
           <div class="lead reveal" data-text="conflictIntro"></div>
         </div>
         <div class="pairs-legend" id="pairsLegend"></div>
@@ -337,8 +380,8 @@
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p class="foot-big" aria-hidden="true">Unlearning, audited.</p>
-    <div class="foot-row">
+    <div class="strip" id="footStrip" aria-hidden="true"></div>
+      <div class="foot-row">
       <a class="brand" href="#top" aria-label="IMGC, back to the top">
         <span class="brand-mark" aria-hidden="true"><i data-t="exact"></i><i data-t="certified/distributional"></i><i data-t="approximate"></i><i data-t="no formal guarantee"></i></span>
         <span>IMGC</span>
@@ -376,6 +419,6 @@
 <script src="data/studies.js"></script>
 <script src="data/surveys.js"></script>
 <script src="data/paper.js"></script>
-<script src="assets/js/main.js?v=9"></script>
+<script src="assets/js/main.js?v=20"></script>
 </body>
 </html>

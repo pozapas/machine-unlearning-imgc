@@ -2660,7 +2660,7 @@
       "proof_or_certificate": true,
       "audit_log_or_lineage": false,
       "retained_utility": true,
-      "efficiency": false
+      "efficiency": true
     },
     "access": {
       "needs_retained_data": true,
@@ -3879,7 +3879,7 @@
       "proof_or_certificate": true,
       "audit_log_or_lineage": false,
       "retained_utility": true,
-      "efficiency": false
+      "efficiency": true
     },
     "access": {
       "needs_retained_data": true,
@@ -4035,9 +4035,9 @@
       "location": "Figure 1, p. 623"
     },
     "guarantee": {
-      "tier": "no formal guarantee",
-      "quote": "Finally, a fine-tuning process\nis conducted to recover the performance of the pruned model, and\nto provide a better utility than the retrained model.",
-      "location": "Introduction, p. 623",
+      "tier": "approximate",
+      "quote": "Seen from results under CIFAR10, the KL divergence between fully retraining and our method is very close to 0 (less than 5.27e-6).",
+      "location": "Section 5.2; Table 5",
       "stated": "none stated",
       "stated_location": ""
     },
@@ -4048,7 +4048,7 @@
     },
     "verification": {
       "retrained_reference": true,
-      "membership_inference": false,
+      "membership_inference": true,
       "inversion_or_extraction": false,
       "hypothesis_test": false,
       "recovery_test": false,
@@ -4191,7 +4191,7 @@
     "evaluation": {
       "compares_with_retrained_reference": true,
       "adaptive_or_worst_case_attack": false,
-      "public_code": false,
+      "public_code": true,
       "operational_deployment": false
     }
   },
@@ -4437,7 +4437,7 @@
     "evaluation": {
       "compares_with_retrained_reference": true,
       "adaptive_or_worst_case_attack": false,
-      "public_code": false,
+      "public_code": true,
       "operational_deployment": false
     }
   },
@@ -4484,7 +4484,7 @@
       "inversion_or_extraction": false,
       "hypothesis_test": false,
       "recovery_test": false,
-      "backdoor_or_planted_signal": true,
+      "backdoor_or_planted_signal": false,
       "proof_or_certificate": false,
       "audit_log_or_lineage": false,
       "retained_utility": true,
@@ -4860,7 +4860,7 @@
       "proof_or_certificate": true,
       "audit_log_or_lineage": false,
       "retained_utility": true,
-      "efficiency": false
+      "efficiency": true
     },
     "access": {
       "needs_retained_data": true,
@@ -4972,7 +4972,7 @@
       "location": "Abstract, p. 1"
     },
     "verification": {
-      "retrained_reference": false,
+      "retrained_reference": true,
       "membership_inference": true,
       "inversion_or_extraction": false,
       "hypothesis_test": true,
@@ -4990,7 +4990,7 @@
       "needs_training_history": false
     },
     "evaluation": {
-      "compares_with_retrained_reference": false,
+      "compares_with_retrained_reference": true,
       "adaptive_or_worst_case_attack": false,
       "public_code": true,
       "operational_deployment": false
@@ -5047,7 +5047,7 @@
       "efficiency": true
     },
     "access": {
-      "needs_retained_data": false,
+      "needs_retained_data": true,
       "needs_forget_data": true,
       "needs_training_time_preparation": true,
       "needs_training_history": true
@@ -5150,9 +5150,9 @@
       "location": "Abstract / Section 1"
     },
     "guarantee": {
-      "tier": "no formal guarantee",
-      "quote": "IMU maintains identical unlearning depth while enhancing model utility by an average of 30%, effectively overcoming the inherent utility-forgetting trade-off.",
-      "location": "Abstract",
+      "tier": "approximate",
+      "quote": "Wasserstein-1 distance, by measuring the similarity between the output distributions of the unlearned model and the retrained model",
+      "location": "Section 4.1; Table 1",
       "stated": "none stated",
       "stated_location": ""
     },
@@ -5163,7 +5163,7 @@
     },
     "verification": {
       "retrained_reference": true,
-      "membership_inference": false,
+      "membership_inference": true,
       "inversion_or_extraction": false,
       "hypothesis_test": false,
       "recovery_test": false,
@@ -5171,11 +5171,11 @@
       "proof_or_certificate": false,
       "audit_log_or_lineage": false,
       "retained_utility": true,
-      "efficiency": false
+      "efficiency": true
     },
     "access": {
-      "needs_retained_data": true,
-      "needs_forget_data": false,
+      "needs_retained_data": false,
+      "needs_forget_data": true,
       "needs_training_time_preparation": false,
       "needs_training_history": false
     },
@@ -5483,7 +5483,7 @@
       "retrained_reference": true,
       "membership_inference": false,
       "inversion_or_extraction": false,
-      "hypothesis_test": false,
+      "hypothesis_test": true,
       "recovery_test": false,
       "backdoor_or_planted_signal": false,
       "proof_or_certificate": false,
@@ -5555,7 +5555,7 @@
       "proof_or_certificate": false,
       "audit_log_or_lineage": true,
       "retained_utility": true,
-      "efficiency": false
+      "efficiency": true
     },
     "access": {
       "needs_retained_data": true,
@@ -5616,7 +5616,7 @@
       "membership_inference": true,
       "inversion_or_extraction": true,
       "hypothesis_test": true,
-      "recovery_test": false,
+      "recovery_test": true,
       "backdoor_or_planted_signal": false,
       "proof_or_certificate": false,
       "audit_log_or_lineage": false,
@@ -5813,8 +5813,8 @@
       "efficiency": false
     },
     "access": {
-      "needs_retained_data": true,
-      "needs_forget_data": false,
+      "needs_retained_data": false,
+      "needs_forget_data": true,
       "needs_training_time_preparation": true,
       "needs_training_history": false
     },
@@ -5941,8 +5941,8 @@
       "efficiency": true
     },
     "access": {
-      "needs_retained_data": false,
-      "needs_forget_data": true,
+      "needs_retained_data": true,
+      "needs_forget_data": false,
       "needs_training_time_preparation": false,
       "needs_training_history": false
     },
@@ -6763,7 +6763,7 @@
     },
     "evaluation": {
       "compares_with_retrained_reference": true,
-      "adaptive_or_worst_case_attack": false,
+      "adaptive_or_worst_case_attack": true,
       "public_code": true,
       "operational_deployment": false
     }
@@ -7006,7 +7006,7 @@
       "needs_retained_data": true,
       "needs_forget_data": true,
       "needs_training_time_preparation": true,
-      "needs_training_history": false
+      "needs_training_history": true
     },
     "evaluation": {
       "compares_with_retrained_reference": true,
@@ -7066,14 +7066,14 @@
     },
     "access": {
       "needs_retained_data": true,
-      "needs_forget_data": false,
+      "needs_forget_data": true,
       "needs_training_time_preparation": true,
       "needs_training_history": false
     },
     "evaluation": {
       "compares_with_retrained_reference": true,
       "adaptive_or_worst_case_attack": false,
-      "public_code": false,
+      "public_code": true,
       "operational_deployment": false
     }
   },
@@ -7260,7 +7260,7 @@
     "evaluation": {
       "compares_with_retrained_reference": true,
       "adaptive_or_worst_case_attack": false,
-      "public_code": false,
+      "public_code": true,
       "operational_deployment": false
     }
   },
@@ -7444,7 +7444,7 @@
       "proof_or_certificate": false,
       "audit_log_or_lineage": false,
       "retained_utility": true,
-      "efficiency": false
+      "efficiency": true
     },
     "access": {
       "needs_retained_data": true,
@@ -7564,11 +7564,11 @@
     },
     "verification": {
       "retrained_reference": true,
-      "membership_inference": false,
+      "membership_inference": true,
       "inversion_or_extraction": false,
       "hypothesis_test": false,
       "recovery_test": false,
-      "backdoor_or_planted_signal": false,
+      "backdoor_or_planted_signal": true,
       "proof_or_certificate": false,
       "audit_log_or_lineage": false,
       "retained_utility": true,
@@ -7576,7 +7576,7 @@
     },
     "access": {
       "needs_retained_data": true,
-      "needs_forget_data": false,
+      "needs_forget_data": true,
       "needs_training_time_preparation": false,
       "needs_training_history": false
     },
@@ -7615,8 +7615,8 @@
     },
     "guarantee": {
       "tier": "no formal guarantee",
-      "quote": "While\nwe do not claim that methods such as prompting or filtering are universal solutions\nto the problem of unlearning, our work suggests the need for evaluation metrics that\ncan better separate the power of guardrails vs. fine-tuning, and highlights scenar-\nios where guardrails themselves may be advantageous for unlearning, such as in\ngenerating examples for fine-tuning or unlearning when only API access is available.Abstract, scope of empirical claims",
-      "location": "Abstract, scope of empirical claims",
+      "quote": "While\nwe do not claim that methods such as prompting or filtering are universal solutions\nto the problem of unlearning, our work suggests the need for evaluation metrics that\ncan better separate the power of guardrails vs. fine-tuning, and highlights scenar-\nios where guardrails themselves may be advantageous for unlearning, such as in\ngenerating examples for fine-tuning or unlearning when only API access is available.",
+      "location": "Abstract (arXiv 2403.03329v1)",
       "stated": "none stated",
       "stated_location": ""
     },
@@ -7630,7 +7630,7 @@
       "membership_inference": false,
       "inversion_or_extraction": false,
       "hypothesis_test": false,
-      "recovery_test": true,
+      "recovery_test": false,
       "backdoor_or_planted_signal": false,
       "proof_or_certificate": false,
       "audit_log_or_lineage": false,
@@ -7639,13 +7639,13 @@
     },
     "access": {
       "needs_retained_data": false,
-      "needs_forget_data": false,
+      "needs_forget_data": true,
       "needs_training_time_preparation": false,
       "needs_training_history": false
     },
     "evaluation": {
       "compares_with_retrained_reference": false,
-      "adaptive_or_worst_case_attack": true,
+      "adaptive_or_worst_case_attack": false,
       "public_code": false,
       "operational_deployment": false
     }
@@ -7700,7 +7700,7 @@
       "proof_or_certificate": false,
       "audit_log_or_lineage": false,
       "retained_utility": true,
-      "efficiency": false
+      "efficiency": true
     },
     "access": {
       "needs_retained_data": true,
@@ -7768,7 +7768,7 @@
     "access": {
       "needs_retained_data": true,
       "needs_forget_data": false,
-      "needs_training_time_preparation": true,
+      "needs_training_time_preparation": false,
       "needs_training_history": false
     },
     "evaluation": {
@@ -8012,7 +8012,7 @@
       "retrained_reference": true,
       "membership_inference": false,
       "inversion_or_extraction": false,
-      "hypothesis_test": false,
+      "hypothesis_test": true,
       "recovery_test": false,
       "backdoor_or_planted_signal": false,
       "proof_or_certificate": true,
@@ -8139,7 +8139,7 @@
     },
     "verification": {
       "retrained_reference": false,
-      "membership_inference": false,
+      "membership_inference": true,
       "inversion_or_extraction": false,
       "hypothesis_test": false,
       "recovery_test": true,
@@ -8334,7 +8334,7 @@
       "retrained_reference": true,
       "membership_inference": false,
       "inversion_or_extraction": false,
-      "hypothesis_test": false,
+      "hypothesis_test": true,
       "recovery_test": false,
       "backdoor_or_planted_signal": false,
       "proof_or_certificate": false,

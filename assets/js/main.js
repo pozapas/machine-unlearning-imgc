@@ -74,6 +74,18 @@
   function countBy(list, key) { var m = {}; list.forEach(function (s) { m[s[key]] = (m[s[key]] || 0) + 1; }); return m; }
   function tierCount(t) { return STUDIES.filter(function (s) { return s.tier === t; }).length; }
 
+  /* ---------------- Filters shared by the framework, the evidence table, the ladder and the explorer ---------------- */
+  var FKEYS = ["intent", "mech", "tier", "ctx"];
+  var filt = { intent: "", mech: "", tier: "", ctx: "" };
+  function filtMatch(s, except) { return FKEYS.every(function (k) { return k === except || !filt[k] || s[k] === filt[k]; }); }
+  function filtLabel(k, v) {
+    return k === "intent" ? cap(v) : k === "mech" ? MECH_SHORT[v] : k === "tier" ? TIER_LABEL[v] : CTX_SHORT[v];
+  }
+  function anyFilt() { return FKEYS.some(function (k) { return filt[k]; }); }
+  function setFilt(o) { FKEYS.forEach(function (k) { filt[k] = (o && o[k]) || ""; }); }
+  function smoothTo(el) { el.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" }); }
+  function stripHtml() { return STUDIES.slice().sort(byTierYear).map(function (s) { return '<i data-t="' + esc(s.tier) + '" data-id="' + esc(s.id) + '"></i>'; }).join(""); }
+
   /* ---------------- Motion helpers ---------------- */
   function countUp(el, to, dur, from) {
     from = from || 0;
@@ -110,7 +122,7 @@
     var dark = root.getAttribute("data-theme") === "dark";
     toggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
     var meta = $('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#0b0c0e" : "#f3f4f6");
+    if (meta) meta.setAttribute("content", dark ? "#111315" : "#f6f7f8");
   }
   toggle.addEventListener("click", function () {
     var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -135,7 +147,7 @@
   (function () {
     var nf = methods.filter(function (s) { return s.tier === "no formal guarantee"; }).length;
     var fm = formalOf(methods);
-    $("#stat-ladder").innerHTML = stat(fm, methods.length, "method studies reach a formal tier") + stat(nf, methods.length, "method studies have no formal guarantee", "");
+    $("#stat-ladder").innerHTML = stat(fm, methods.length, "method studies reach a formal tier") + stat(nf, methods.length, "method studies have no formal guarantee");
     $("#stat-context").innerHTML = ["centralized", "federated", "LLM/foundation-model", "generative/multimodal"].map(function (c) {
       var g = methods.filter(function (s) { return s.ctx === c; }), f = formalOf(g);
       return stat(f, g.length, CTX_SHORT[c] + " method studies with a formal tier", f === 0 ? "zero" : "");
@@ -154,9 +166,11 @@
 
   /* ---------------- Figures ---------------- */
   var viewer = $("#viewer"), vReturn = null;
+  /* width / height of each PNG, so the gallery can reserve the space before the images load */
+  var FIG_AR = { evidence_map: 1.718, tier_evidence_coded: 2.317, federated_space: 1.524, tier_evidence: 1.986, case_evidence: 1.591, conflict_pairs: 1.429 };
   function figHtml(name, cls) {
     var f = P.figs[name];
-    return '<figure class="fig' + (cls ? " " + cls : "") + '"><button type="button" data-fig="' + name + '" aria-label="Enlarge Figure ' + esc(f.number) + '">' +
+    return '<figure class="fig' + (cls ? " " + cls : "") + '" style="--ar:' + (FIG_AR[name] || 1.6) + '"><button type="button" data-fig="' + name + '" aria-label="Enlarge Figure ' + esc(f.number) + '">' +
       '<img src="figures/' + name + '.png" alt="' + esc(f.alt) + '" loading="lazy" decoding="async" draggable="false">' +
       '<span class="zoom">' + icon("arrows-out") + "</span></button>" +
       "<figcaption><b>Figure " + esc(f.number) + "</b>" + esc(f.caption) + "</figcaption></figure>";
@@ -181,7 +195,6 @@
   $("#v-close").addEventListener("click", function () { viewer.close(); });
   viewer.addEventListener("close", function () { if (vReturn) vReturn.focus(); });
   viewer.addEventListener("click", function (e) { if (e.target === viewer) viewer.close(); });
-  $("#caseFig").innerHTML = figHtml("case_evidence", "reveal");
 
   /* =====================================================================
      A stage: one square per coded study. The story and the explorer each
@@ -189,14 +202,16 @@
      ===================================================================== */
   var mctx = document.createElement("canvas").getContext("2d");
   var SANS = "Archivo, system-ui, sans-serif";
-  var MONO = "'Geist Mono', ui-monospace, monospace";
   function tw(text, px, weight) { mctx.font = (weight || 400) + " " + px + "px " + SANS; return mctx.measureText(text).width * 1.02; }
-  function twm(text, px) { mctx.font = "400 " + px + "px " + MONO; return mctx.measureText(text).width * 1.04; }
+  function twm(text, px) { return tw(text, px, 400); }
   var tierLegend = TIER_ORDER.map(function (t) {
     return "<li>" + sw(t) + esc(TIER_LABEL[t]) + ' <span class="n">' + tierCount(t) + "</span></li>";
   }).join("");
   $("#legend").innerHTML = tierLegend;
-  $("#xlegend").innerHTML = tierLegend;
+  $("#xlegend").innerHTML = TIER_ORDER.map(function (t) {
+    var n = tierCount(t);
+    return '<li><button type="button" aria-pressed="false" data-tier="' + esc(t) + '"' + (n ? "" : " disabled") + ">" + sw(t) + esc(TIER_LABEL[t]) + ' <span class="n">' + n + "</span></button></li>";
+  }).join("");
 
   function groupsBy(list, order, get, label) {
     return order.map(function (v) {
@@ -241,8 +256,10 @@
       if (sc.kind === "cols") {
         sc.groups = sc.groups.filter(function (g) { return g.items.length > 3; }).concat(sc.groups.filter(function (g) { return g.items.length <= 3; }));
       }
-      var W = field.clientWidth, H = cfg.fitH ? cfg.fitH() : field.clientHeight;
-      if (!W || !H) return;
+      var W = field.clientWidth, H = cfg.fitH ? cfg.fitH() : field.clientHeight, RX = 0, RY = 0;
+      if (cfg.region && W) { var reg = cfg.region(sc.kind, W, H); RX = reg.x; RY = reg.y; W = reg.w; H = reg.h; }
+      if (!(W > 0) || !(H > 0)) return;
+      if (sc.kind === "map") W = Math.max(W, 960);
       var labels = [], pos = {}, ord = [];
       if (!animate) field.classList.add("no-anim");
       var narrow = W < 480;
@@ -254,33 +271,63 @@
       S.heroBox = null;
 
       if (sc.kind === "field") {
+        /* the wall: 132 squares in an exact rectangle (22 by 6 when it fits), strongest tier at the left */
         var items = sc.groups[0].items, n = items.length;
         labelsEl.innerHTML = '<p class="hero-cap">' + esc(sc.title) + '</p><ul class="legend hero-legend">' + tierLegend + "</ul>";
         var capEl = $(".hero-cap", labelsEl), legEl = $(".hero-legend", labelsEl);
-        var capH = capEl.offsetHeight + 16;
-        var bestU = 0, bestC = 12, bestR = 0;
-        for (var c = 6; c <= 40; c++) {
-          var r = Math.ceil(n / c);
-          var u = Math.min(46, W / c, (H - capH - 90) / r, (H * 0.66) / r);
-          if (u > bestU + 0.25 || (Math.abs(u - bestU) <= 0.25 && Math.abs((c / r) - 1.55) < Math.abs((bestC / bestR) - 1.55))) { bestU = u; bestC = c; bestR = r; }
-        }
-        var unit = bestU, gap = Math.max(2, unit * 0.2), sq = unit - gap;
-        var blockW = bestC * unit - gap, blockH = bestR * unit - gap;
+        labelsEl.style.width = W + "px";
         legEl.style.position = "absolute";
         legEl.style.left = "0";
-        legEl.style.width = Math.max(blockW, Math.min(W, 260)) + "px";
-        var legH = legEl.offsetHeight;
-        var total = capH + blockH + 18 + legH;
-        var y0 = Math.max(0, Math.round((H - total) / 2));
+        legEl.style.width = W + "px";
+        var capH = capEl.offsetHeight + 10, legH = legEl.offsetHeight;
+        var avail = H - capH - legH - 14;
+        var opts = narrow ? [12] : [22, 33, 44, 66], bestC = opts[opts.length - 1];
+        for (var oi = 0; oi < opts.length; oi++) { if ((W / opts[oi]) * Math.ceil(n / opts[oi]) <= avail || cfg.fitH) { bestC = opts[oi]; break; } }
+        var bestR = Math.ceil(n / bestC), gap = Math.max(3, Math.round((W / bestC) * 0.11));
+        var sq = (W - gap * (bestC - 1)) / bestC, unit = sq + gap;
+        var blockW = W, blockH = bestR * unit - gap;
+        var y0 = cfg.fitH ? 0 : Math.max(0, Math.min(72, Math.round((H - capH - blockH - 14 - legH) * 0.6)));
         capEl.style.top = y0 + "px";
-        legEl.style.top = (y0 + capH + blockH + 18) + "px";
+        legEl.style.top = (y0 + capH + blockH + 14) + "px";
         items.forEach(function (st, i) {
-          var col = i % bestC, row = Math.floor(i / bestC);
-          pos[st.id] = { x: col * unit, y: y0 + capH + row * unit, s: sq, d: col * 7 + row * 5 };
-          ord.push(st.id);
+          var col = Math.floor(i / bestR), row = i % bestR;
+          pos[st.id] = { x: col * unit, y: y0 + capH + row * unit, s: sq, d: col * 9 + row * 6 };
+          ord.push([row, col, st.id]);
         });
-        S.heroBox = { x: 0, y: y0 + capH, w: blockW, h: blockH };
+        ord = ord.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (o) { return o[2]; });
+        S.heroBox = { x: RX, y: RY + y0 + capH, w: blockW, h: blockH, bottom: y0 + capH + blockH + 14 + legH };
         hero = true;
+      } else if (sc.kind === "map") {
+        /* the evidence-gap map: mechanism by context, an empty cell is a gap */
+        var tightM = W < 1040, lw = 0;
+        sc.rows.forEach(function (r) { lw = Math.max(lw, tw(r.label, lf, 500)); });
+        lw = Math.ceil(lw) + 20;
+        var kOf = sc.cols.map(function (c, ci) {
+          var m = 0; sc.rows.forEach(function (r) { m = Math.max(m, r.cells[ci].length); });
+          return m <= 4 ? Math.max(2, m) : Math.ceil(m / 2) + 1;
+        });
+        var units = kOf.reduce(function (a, b) { return a + b; }, 0), cpad = tightM ? 26 : 44;
+        var stM = Math.min(27, Math.floor((W - lw - cpad * kOf.length) / units)), gM = Math.max(2, Math.round(stM * 0.18)), sM = stM - gM;
+        var spare = Math.max(0, (W - lw - cpad * kOf.length - units * stM) / kOf.length), cxs = [], acc = lw;
+        kOf.forEach(function (k) { cxs.push(acc); acc += k * stM + cpad + spare; });
+        cxs.push(W);
+        sc.cols.forEach(function (c, ci) { labels.push(labHtml(c, false, "", "left:" + cxs[ci] + "px;top:0;width:" + (cxs[ci + 1] - cxs[ci] - 8) + "px")); });
+        var yM = lh + nf + 18, dM = 0;
+        sc.rows.forEach(function (r) {
+          var linesM = 1;
+          r.cells.forEach(function (list, ci) { linesM = Math.max(linesM, Math.ceil(list.length / kOf[ci])); });
+          var hM = Math.max(lh, linesM * stM - gM) + 18;
+          labels.push('<div class="' + (r.band ? "rule" : "colline") + '" style="left:0;width:' + W + "px;top:" + yM + 'px"></div>');
+          labels.push('<div class="lab" style="left:0;top:' + (yM + 9 + Math.max(0, (sM - lh) / 2)) + 'px;white-space:nowrap"><b>' + esc(r.label) + "</b></div>");
+          r.cells.forEach(function (list, ci) {
+            labels.push('<span class="mcell' + (list.length ? "" : " zero") + '" style="left:' + (list.length ? cxs[ci] + Math.min(list.length, kOf[ci]) * stM + 5 : cxs[ci] + 3) + "px;top:" + (yM + 9 + (sM - 12) / 2) + 'px">' + list.length + "</span>");
+            list.forEach(function (st, i) {
+              pos[st.id] = { x: cxs[ci] + (i % kOf[ci]) * stM, y: yM + 9 + Math.floor(i / kOf[ci]) * stM, s: sM, d: Math.min(520, (dM++) * 3) };
+              ord.push(st.id);
+            });
+          });
+          yM += hM;
+        });
       } else if (sc.kind === "cols" && !narrow) {
         var big = sc.groups.filter(function (g) { return g.items.length > 3; });
         var small = sc.groups.filter(function (g) { return g.items.length <= 3; });
@@ -335,7 +382,7 @@
         var all = sc.band ? sc.groups.concat([sc.band]) : sc.groups;
         var lines = all.map(function (g) { return tw(g.label + "  " + g.count, lf, 500) > W ? 2 : 1; });
         var fitN = null;
-        for (var s3 = 24; s3 >= 3; s3 -= 0.5) {
+        for (var s3 = 20; s3 >= 3; s3 -= 0.5) {
           var g3 = Math.max(1.5, Math.round(s3 * 0.25)), per3 = Math.max(1, Math.floor((W + g3) / (s3 + g3)));
           var gap3 = Math.min(12, s3 * 0.7), h3 = 0;
           all.forEach(function (x, i) { h3 += lines[i] * lh + 3 + Math.ceil(x.items.length / per3) * (s3 + g3) - g3 + (i ? gap3 : 0); });
@@ -394,10 +441,11 @@
 
       var bottom = 0;
       STUDIES.forEach(function (st) { var p = pos[st.id]; bottom = Math.max(bottom, p.y + p.s); });
-      var off = hero || cfg.top ? 0 : Math.max(0, Math.round((H - bottom) * 0.4));
-      if (off) STUDIES.forEach(function (st) { pos[st.id].y += off; });
-      labelsEl.style.transform = "translateY(" + off + "px)";
-      if (!hero) labelsEl.innerHTML = labels.join("");
+      var off = hero || cfg.top ? 0 : Math.max(0, Math.round((H - bottom) * 0.35));
+      if (hero) bottom = S.heroBox.bottom;
+      if (off || RX || RY) STUDIES.forEach(function (st) { pos[st.id].x += RX; pos[st.id].y += off + RY; });
+      labelsEl.style.transform = "translate(" + RX + "px," + (off + RY) + "px)";
+      if (!hero) { labelsEl.style.width = W + "px"; labelsEl.innerHTML = labels.join(""); }
       var dimFn = sc.dim || function () { return false; };
       STUDIES.forEach(function (st) {
         var p = pos[st.id], el = S.markOf[st.id];
@@ -408,6 +456,7 @@
         el.classList.toggle("dim", dimFn(st));
       });
       if (cfg.fitH) field.style.height = Math.ceil(bottom + 12) + "px";
+      if (sc.kind === "map" || cfg.wide) field.style.minWidth = sc.kind === "map" ? W + "px" : "";
       S.order = ord;
       S.geom = pos;
       S.current = Math.min(S.current, ord.length - 1);
@@ -479,7 +528,7 @@
   /* ---------------- Story scenes ---------------- */
   var STORY_SCENES = {
     hero: function () {
-      return { title: "Each square is one coded study, coloured by its guarantee tier", kind: "field",
+      return { title: "Each square is one coded study, colored by the strongest guarantee it reaches", kind: "field",
         groups: [{ label: "", items: STUDIES.slice().sort(byTierYear) }] };
     },
     ladder: function () {
@@ -490,7 +539,7 @@
       return { title: methods.length + " method studies by the strongest guarantee they reach", kind: "rows", groups: g, band: nomethBand() };
     },
     context: function () {
-      return { title: methods.length + " method studies by context, formal tiers at the top of each column", kind: "cols",
+      return { title: methods.length + " method studies by context, formal tiers first", kind: "cols",
         groups: withCounts(groupsBy(methods, CTX_ORDER, function (s) { return s.ctx; }, function (v) { return CTX_SHORT[v]; })), band: nomethBand() };
     },
     mechanism: function () {
@@ -505,12 +554,38 @@
     }
   };
   var stageEl = $("#stage");
+  var headEl = $("#stageHead"), legendEl = $("#legend"), heroText = $("#heroText");
   var story = makeStage({ field: $("#field"), marks: $("#marks"), labels: $("#labels"), tip: $("#tip"),
-    stageEl: stageEl, titleEl: $("#stageTitle"), scenes: STORY_SCENES });
-  $("#marks").classList.remove("unscanned");
+    stageEl: stageEl, titleEl: $("#stageTitle"), scenes: STORY_SCENES,
+    /* the wall takes the full width under the hero text; the chapters take the right side */
+    region: function (kind, W, H) {
+      if (kind === "field") { var y = heroText.offsetTop + heroText.offsetHeight + 24; return { x: 0, y: y, w: W, h: H - y - 18 }; }
+      var top = headEl.offsetTop + headEl.offsetHeight + 18;
+      return { x: headEl.offsetLeft, y: top, w: headEl.offsetWidth, h: legendEl.offsetTop - top - 14 };
+    } });
+  story.scan = $("#scan");
+
+  /* phones: every chapter carries its own chart in the flow of the text */
+  var phoneStages = null;
+  function isPhone() { return window.innerWidth <= 760; }
+  function buildPhone() {
+    if (phoneStages || !isPhone()) return;
+    phoneStages = {};
+    $$(".phone-stage").forEach(function (host) {
+      var name = host.getAttribute("data-phone");
+      host.innerHTML = (name === "hero" ? "" : '<p class="stage-title"></p>') +
+        '<div class="field" role="group" aria-label="Coded studies. Select one to open it."><div class="labels" aria-hidden="true"></div><div class="marks"></div>' +
+        '<div class="scan" aria-hidden="true"><span class="scan-read"></span></div><div class="tip" hidden></div></div>';
+      var S = makeStage({ field: $(".field", host), marks: $(".marks", host), labels: $(".labels", host), tip: $(".tip", host), titleEl: $(".stage-title", host),
+        scenes: STORY_SCENES, top: true, fitH: function () { return name === "mechanism" ? 640 : 560; } });
+      S.scan = $(".scan", host);
+      S.layout(name, false);
+      phoneStages[name] = S;
+    });
+  }
 
   /* ---------------- Explorer ---------------- */
-  var ex = { group: "ctx", hl: "", q: "", view: "marks", sort: "title", dir: 1 };
+  var ex = { group: "ctx", hl: "", q: "", view: "map", sort: "title", dir: 1 };
   function textMatch(s) {
     if (!ex.q) return true;
     var hay = (s.title + " " + s.authors + " " + s.venue + " " + s.year).toLowerCase();
@@ -521,7 +596,7 @@
     var p = ex.hl.split(":");
     return s[p[0]][+p[1]] === 1;
   }
-  function exMatch(s) { return textMatch(s) && hlMatch(s); }
+  function exMatch(s) { return textMatch(s) && hlMatch(s) && filtMatch(s); }
   function yearsOrder() { return Object.keys(countBy(STUDIES, "year")).sort(); }
   var GROUP_CFG = {
     ctx: [CTX_ORDER, function (s) { return s.ctx; }, function (v) { return CTX_SHORT[v]; }, "context"],
@@ -531,19 +606,28 @@
     type: [TYPE_ORDER, function (s) { return s.type; }, function (v) { return cap(v); }, "study type"],
     year: [null, function (s) { return s.year; }, function (v) { return v; }, "year"]
   };
-  var xs = makeStage({ field: $("#xfield"), marks: $("#xmarks"), labels: $("#xlabels"), tip: $("#xtip"), top: true,
+  var xs = makeStage({ field: $("#xfield"), marks: $("#xmarks"), labels: $("#xlabels"), tip: $("#xtip"), top: true, wide: true,
     fitH: function () { return Math.max(420, Math.min(800, window.innerHeight * (window.innerWidth <= 760 ? 0.72 : 0.72))); },
     navList: function () { return xs.order.filter(function (id) { return exMatch(byId[id]); }); },
     scenes: { explore: function () {
       var c = GROUP_CFG[ex.group];
       var g = groupsBy(STUDIES, c[0] || yearsOrder(), c[1], c[2]);
-      var filtering = !!(ex.q || ex.hl);
+      var filtering = !!(ex.q || ex.hl || anyFilt());
       g.forEach(function (x) {
         var n = x.items.filter(exMatch).length;
         x.count = filtering ? n + " of " + x.items.length : x.items.length + "";
       });
       return { title: "All " + STUDIES.length + " coded studies by " + c[3], kind: "rows", groups: g, dim: function (s) { return !exMatch(s); } };
+    }, map: function () {
+      var inCtx = function (list) { return CTX_ORDER.map(function (c) { return list.filter(function (s) { return s.ctx === c; }).sort(byTierYear); }); };
+      var rows = MECH_ORDER.slice(0, -1).map(function (m) { return { label: MECH_SHORT[m], cells: inCtx(methods.filter(function (s) { return s.mech === m; })) }; });
+      [[TYPE_ORDER[1], "Benchmarks"], [TYPE_ORDER[2], "Attacks and audits"]].forEach(function (x, i) {
+        rows.push({ label: x[1], band: i === 0, cells: inCtx(STUDIES.filter(function (s) { return s.type === x[0]; })) });
+      });
+      return { title: "Mechanism by context", kind: "map", rows: rows, dim: function (s) { return !exMatch(s); },
+        cols: CTX_ORDER.map(function (c) { return { label: CTX_SHORT[c], count: plural(STUDIES.filter(function (s) { return s.ctx === c; }).length, "study", "studies") }; }) };
     } } });
+  function exScene() { return ex.view === "map" ? "map" : "explore"; }
 
   var hlSel = $("#highlight");
   (function () {
@@ -593,8 +677,73 @@
     var n = STUDIES.filter(exMatch).length;
     $("#count").textContent = n + " of " + STUDIES.length + " studies";
     renderList();
-    if (ex.view === "marks") xs.layout("explore", animate !== false && !REDUCED);
+    renderFilters();
+    if (ex.view !== "list") xs.layout(exScene(), animate !== false && !REDUCED);
   }
+  function tagsHtml(withSearch) {
+    var h = FKEYS.filter(function (k) { return filt[k]; }).map(function (k) {
+      return '<button type="button" data-unset="' + k + '" aria-label="Remove filter: ' + esc(filtLabel(k, filt[k])) + '">' + esc(filtLabel(k, filt[k])) + icon("x") + "</button>";
+    });
+    if (withSearch && ex.hl) h.push('<button type="button" data-unset="hl" aria-label="Remove highlight">' + esc(hlSel.options[hlSel.selectedIndex].text.replace(/ \(\d+\)$/, "")) + icon("x") + "</button>");
+    if (h.length > 1) h.push('<button type="button" class="clear" data-unset="all">Clear all</button>');
+    return h.join("");
+  }
+  function onTag(e) {
+    var b = e.target.closest("[data-unset]");
+    if (!b) return;
+    var k = b.getAttribute("data-unset");
+    if (k === "all") { setFilt(null); if (this.id === "xTags") { ex.hl = ""; hlSel.value = ""; } }
+    else if (k === "hl") { ex.hl = ""; hlSel.value = ""; }
+    else filt[k] = "";
+    updateExplorer();
+  }
+  $("#xTags").addEventListener("click", onTag);
+  $("#axTags").addEventListener("click", onTag);
+  $("#xlegend").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-tier]");
+    if (!b) return;
+    var v = b.getAttribute("data-tier");
+    filt.tier = filt.tier === v ? "" : v;
+    updateExplorer();
+  });
+  function renderFilters() {
+    $("#xTags").innerHTML = tagsHtml(true);
+    $("#axTags").innerHTML = tagsHtml(false);
+    $$("#xlegend button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-tier") === filt.tier ? "true" : "false"); });
+    var n = STUDIES.filter(function (s) { return filtMatch(s); }).length;
+    $("#axCount").textContent = anyFilt() ? n + " of " + STUDIES.length + " studies match" : "All " + STUDIES.length + " studies, strongest tier first";
+    $("#axGo").style.visibility = anyFilt() && n ? "" : "hidden";
+    $$("#axStrip i").forEach(function (el) { el.classList.toggle("off", !filtMatch(byId[el.getAttribute("data-id")])); });
+    $$("#axes button[data-k]").forEach(function (b) {
+      var k = b.getAttribute("data-k"), v = b.getAttribute("data-v"), full = +b.getAttribute("data-n");
+      var c = STUDIES.filter(function (s) { return s[k] === v && filtMatch(s, k); }).length;
+      b.setAttribute("aria-pressed", filt[k] === v ? "true" : "false");
+      b.classList.toggle("zero", c === 0);
+      $(".bn", b).textContent = c;
+      $(".bb", b).style.setProperty("--v", full ? c / full : 0);
+    });
+  }
+  /* open the map on a given selection */
+  function showInCorpus(f, hl) {
+    setFilt(f);
+    ex.hl = hl || "";
+    hlSel.value = ex.hl;
+    $("#q").value = "";
+    setView("map");
+    updateExplorer();
+    smoothTo($("#toolbar"));
+  }
+  $("#exportCsv").addEventListener("click", function () {
+    var q = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
+    var lines = ["id,title,authors,year,venue,url,type,intent,mechanism,tier,context"].concat(listed.map(function (s) {
+      return [s.id, s.title, s.authors, s.year, s.venue, s.url, s.type, s.intent, s.mech, s.tier, s.ctx].map(q).join(",");
+    }));
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\r\n") + "\r\n"], { type: "text/csv" }));
+    a.download = "imgc-studies-" + listed.length + ".csv";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
   function setGroup(g) {
     ex.group = g;
     $$("#groupBy button").forEach(function (b) { b.setAttribute("aria-checked", b.getAttribute("data-g") === g ? "true" : "false"); b.tabIndex = b.getAttribute("data-g") === g ? 0 : -1; });
@@ -615,15 +764,16 @@
   hlSel.addEventListener("change", function () { ex.hl = this.value; updateExplorer(); });
   $("#q").addEventListener("input", function () { updateExplorer(); });
   function setView(v) {
+    var was = ex.view;
     ex.view = v;
-    $(".seg").setAttribute("data-v", v);
-    $("#viewMarks").setAttribute("aria-pressed", v === "marks" ? "true" : "false");
-    $("#viewList").setAttribute("aria-pressed", v === "list" ? "true" : "false");
+    $("#viewSeg").setAttribute("data-v", v);
+    [["map", "#viewMap"], ["marks", "#viewMarks"], ["list", "#viewList"]].forEach(function (x) { $(x[1]).setAttribute("aria-pressed", v === x[0] ? "true" : "false"); });
     $("#listview").hidden = v !== "list";
     $("#xfield").hidden = v === "list";
-    $("#xlegend").style.visibility = v === "list" ? "hidden" : "";
-    if (v === "marks") xs.layout("explore", false);
+    $("#groupBy").hidden = v !== "marks";
+    if (v !== "list") xs.layout(exScene(), was !== "list" && !REDUCED);
   }
+  $("#viewMap").addEventListener("click", function () { setView("map"); });
   $("#viewMarks").addEventListener("click", function () { setView("marks"); });
   $("#viewList").addEventListener("click", function () { setView("list"); });
   $$(".list th[data-sort] button").forEach(function (b) {
@@ -748,10 +898,9 @@
   var STEP_NAMES = steps.map(function (s) { return s.getAttribute("data-step"); });
   var railBtns = $$("#rail button");
   function activeStep() {
-    var phone = window.innerWidth <= 760;
-    var line = window.innerHeight * (phone ? 0.78 : 0.55);
     var act = steps[0];
-    steps.forEach(function (st) { if (st.getBoundingClientRect().top < line) act = st; });
+    /* the wall gives way early, so the first chapter never runs over it */
+    steps.forEach(function (st, i) { if (st.getBoundingClientRect().top < window.innerHeight * (i === 1 ? 0.8 : 0.55)) act = st; });
     return act.getAttribute("data-step");
   }
   var lastStep = null;
@@ -762,64 +911,64 @@
     story.hideTip();
     if (s !== "hero") finishScan();
     steps.forEach(function (st) { st.classList.toggle("active", st.getAttribute("data-step") === s); });
-    var idx = STEP_NAMES.indexOf(s);
+    var idx = STEP_NAMES.indexOf(s) - 1;
     railBtns.forEach(function (b, i) {
       b.classList.toggle("on", i === idx);
       b.classList.toggle("done", i < idx);
       if (i === idx) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
     });
-    countStep(s);
+    if (!isPhone()) countStep(s);
     story.layout(s, !REDUCED);
   }
   if (HAS_IO) {
     var stepIO = new IntersectionObserver(syncStep, { threshold: [0, 0.25, 0.5, 0.75, 1] });
     steps.forEach(function (st) { stepIO.observe(st); });
-    var lineIO = new IntersectionObserver(syncStep, { rootMargin: "-55% 0px -44% 0px" });
-    steps.forEach(function (st) { lineIO.observe(st); });
+    ["-55% 0px -44% 0px", "-80% 0px -19% 0px"].forEach(function (m) {
+      var lineIO = new IntersectionObserver(syncStep, { rootMargin: m });
+      steps.forEach(function (st) { lineIO.observe(st); });
+    });
   }
   railBtns.forEach(function (b) {
     b.addEventListener("click", function () {
       var name = b.getAttribute("data-go");
-      if (name === "hero") { window.scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" }); return; }
       var st = $('.step[data-step="' + name + '"]');
-      window.scrollTo({ top: st.getBoundingClientRect().top + window.pageYOffset - window.innerHeight * 0.3, behavior: REDUCED ? "auto" : "smooth" });
+      window.scrollTo({ top: st.getBoundingClientRect().top + window.pageYOffset, behavior: REDUCED ? "auto" : "smooth" });
     });
   });
 
   /* ---- the audit scan: the hero squares arrive unread, a line sweeps across and reads each tier ---- */
-  var scanEl = $("#scan"), scanRead = $("#scanRead"), scanning = false, scanRaf = 0;
+  var scanning = null, scanRaf = 0;
   function finishScan() {
     if (!scanning) return;
-    scanning = false;
+    var S = scanning;
+    scanning = null;
     cancelAnimationFrame(scanRaf);
-    STUDIES.forEach(function (s) { story.markOf[s.id].classList.remove("unread"); });
-    stageEl.classList.remove("scanning");
-    scanEl.style.opacity = "0";
+    STUDIES.forEach(function (s) { S.markOf[s.id].classList.remove("unread"); });
+    S.scan.style.opacity = "0";
   }
-  function runScan(delay) {
-    var box = story.heroBox;
+  function runScan(S, delay) {
+    var box = S.heroBox, scanEl = S.scan, scanRead = $(".scan-read", scanEl);
     if (!box || REDUCED || !window.requestAnimationFrame) return;
-    scanning = true;
-    var cols = STUDIES.map(function (s) { return { id: s.id, x: story.geom[s.id].x + story.geom[s.id].s / 2 }; }).sort(function (a, b) { return a.x - b.x; });
-    cols.forEach(function (c) { story.markOf[c.id].classList.add("unread"); });
-    stageEl.classList.add("scanning");
+    scanning = S;
+    var cols = STUDIES.map(function (s) { return { id: s.id, x: S.geom[s.id].x + S.geom[s.id].s / 2, y: S.geom[s.id].y }; }).sort(function (a, b) { return a.x - b.x || a.y - b.y; });
+    cols.forEach(function (c) { S.markOf[c.id].classList.add("unread"); });
     scanEl.style.transition = "opacity .4s";
-    scanEl.style.height = (box.h + 16) + "px";
-    scanEl.style.transform = "translate(" + box.x + "px," + (box.y - 8) + "px)";
-    var dur = 2100, t0 = null, k = 0;
+    scanEl.style.height = (box.h + 12) + "px";
+    var dur = 2300, t0 = null, k = 0;
     function frame(t) {
       if (!scanning) return;
       if (t0 === null) t0 = t;
       var e = t - t0 - delay;
       if (e < 0) { scanRaf = requestAnimationFrame(frame); return; }
       var p = Math.min(1, e / dur), q = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      var x = box.x + (box.w + 2) * q;
+      var x = box.x + (box.w - 2) * q;
       scanEl.style.opacity = "1";
-      scanEl.style.transform = "translate(" + x.toFixed(1) + "px," + (box.y - 8) + "px)";
-      while (k < cols.length && cols[k].x <= x) { story.markOf[cols[k].id].classList.remove("unread"); k++; }
+      scanEl.style.transform = "translate(" + x.toFixed(1) + "px," + (box.y - 6) + "px)";
+      while (k < cols.length && cols[k].x <= x) { S.markOf[cols[k].id].classList.remove("unread"); k++; }
       scanRead.textContent = k + " of " + STUDIES.length + " read";
+      scanRead.style.visibility = x - box.x > box.w * 0.55 ? "" : "hidden";
       if (p < 1) scanRaf = requestAnimationFrame(frame);
-      else { scanRead.textContent = "Audit complete"; setTimeout(finishScan, 700); }
+      else setTimeout(finishScan, 900);
     }
     scanRaf = requestAnimationFrame(frame);
   }
@@ -829,27 +978,79 @@
      ===================================================================== */
   (function () {
     var AX = [
-      { l: "I", name: "Intent", q: "What is removed", base: "All " + STUDIES.length + " studies", list: STUDIES, key: "intent", order: INTENT_ORDER, lab: cap },
-      { l: "M", name: "Mechanism", q: "How the model is changed", base: methods.length + " method studies", list: methods, key: "mech", order: MECH_ORDER.slice(0, -1), lab: function (v) { return MECH_SHORT[v]; } },
-      { l: "G", name: "Guarantee", q: "What is proved or measured about the result", base: methods.length + " method studies", list: methods, key: "tier", order: TIER_ORDER.slice(0, -1), lab: function (v) { return TIER_LABEL[v]; }, tier: true },
-      { l: "C", name: "Context", q: "Where the method operates", base: "All " + STUDIES.length + " studies", list: STUDIES, key: "ctx", order: CTX_ORDER, lab: function (v) { return CTX_SHORT[v]; } }
+      { l: "I", name: "Intent", q: "What is removed", key: "intent", order: INTENT_ORDER },
+      { l: "M", name: "Mechanism", q: "How the model is changed", key: "mech", order: MECH_ORDER },
+      { l: "G", name: "Guarantee", q: "What is proved or measured about the result", key: "tier", order: TIER_ORDER },
+      { l: "C", name: "Context", q: "Where the method operates", key: "ctx", order: CTX_ORDER }
     ];
     var h = "";
-    AX.forEach(function (a, ai) {
-      var c = countBy(a.list, a.key);
-      var rows = a.order.map(function (v) { return [v, c[v] || 0]; });
-      if (!a.tier) rows = rows.filter(function (r) { return r[1] > 0; }).sort(function (x, y) { return y[1] - x[1]; });
+    AX.forEach(function (a) {
+      var c = countBy(STUDIES, a.key);
+      var rows = a.order.map(function (v) { return [v, c[v] || 0]; }).filter(function (r) { return r[1] > 0; });
+      if (a.key !== "tier") rows.sort(function (x, y) { return (x[0] === NA) - (y[0] === NA) || y[1] - x[1]; });
       var max = Math.max.apply(null, rows.map(function (r) { return r[1]; }));
-      h += '<div class="axis" style="--rd:' + ai * 110 + 'ms"><span class="axis-l" aria-hidden="true">' + a.l + "</span><h3>" + a.name + '</h3><p class="q">' + esc(a.q) + '</p><p class="base">' + esc(a.base) + '</p><ul class="bars">';
-      rows.forEach(function (r, i) {
-        h += '<li><span class="bl">' + esc(a.lab(r[0])) + '</span><span class="bn">' + r[1] + '</span><span class="bb"' + (a.tier ? ' data-t="' + esc(r[0]) + '"' : "") +
-          ' style="--w:' + (max ? Math.max(r[1] ? 2 : 0, 100 * r[1] / max) : 0).toFixed(1) + "%;--bd:" + (ai * 110 + 300 + i * 45) + 'ms" aria-hidden="true"></span></li>';
+      h += '<div class="axis"><span class="axis-l" aria-hidden="true">' + a.l + "</span><h3>" + a.name + '</h3><p class="q">' + esc(a.q) + '</p><ul class="bars">';
+      rows.forEach(function (r) {
+        h += '<li><button type="button" aria-pressed="false" data-k="' + a.key + '" data-v="' + esc(r[0]) + '" data-n="' + r[1] + '"><span class="bl">' + esc(filtLabel(a.key, r[0])) + '</span><span class="bn">' + r[1] + '</span><span class="bb"' +
+          (a.key === "tier" ? ' data-t="' + esc(r[0]) + '"' : "") + ' style="--w:' + (100 * r[1] / max).toFixed(1) + '%" aria-hidden="true"><i></i></span></button></li>';
       });
       h += "</ul></div>";
     });
     var ax = $("#axes");
     ax.innerHTML = h;
     onReveal(ax);
+    ax.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-k]");
+      if (!b) return;
+      var k = b.getAttribute("data-k"), v = b.getAttribute("data-v");
+      filt[k] = filt[k] === v ? "" : v;
+      updateExplorer(false);
+    });
+    $("#axStrip").innerHTML = stripHtml();
+    $("#footStrip").innerHTML = stripHtml();
+  })();
+
+  /* =====================================================================
+     What the studies report, by tier: Figure 2 of the paper, recomputed from the coded data
+     ===================================================================== */
+  (function () {
+    var tb = $("#evGrid"), cols = ["exact", "certified/distributional", "approximate", "no formal guarantee", NA];
+    var EV_SHORT = { "exact": "Exact", "certified/distributional": "Cert.", "approximate": "Appr.", "no formal guarantee": "None" };
+    EV_SHORT[NA] = "No method";
+    function draw(gi) {
+      var g = EV_GROUPS[gi], k = 0;
+      var h = '<caption class="sr-only">' + esc(g.title) + " by guarantee tier. Each count is a button that shows the studies on the map.</caption><thead><tr><th scope=\"col\">" + esc(g.title) + "</th>";
+      cols.forEach(function (t) { h += '<th scope="col">' + sw(t) + '<span class="lg">' + esc(t === NA ? "No method" : TIER_LABEL[t]) + '</span><span class="sm" aria-hidden="true">' + EV_SHORT[t] + "</span><small>" + tierCount(t) + "<span> studies</span></small></th>"; });
+      h += "</tr></thead><tbody>";
+      g.items.forEach(function (label, i) {
+        h += '<tr><th scope="row">' + esc(label) + "</th>";
+        cols.forEach(function (t) {
+          var n = STUDIES.filter(function (s) { return s.tier === t && s[g.key][i] === 1; }).length;
+          h += '<td><button type="button" data-i="' + i + '" data-t="' + esc(t) + '"' + (n ? "" : " disabled") + ' aria-label="' + esc(label + ", " + TIER_LABEL[t] + ": " + n + " of " + tierCount(t) + " studies") + '">' +
+            '<span class="evdot" data-t="' + esc(t) + '" style="--r:' + Math.sqrt(n / tierCount(t)).toFixed(3) + ";--k:" + (k++) + '"></span><span>' + n + "</span></button></td>";
+        });
+        h += "</tr>";
+      });
+      tb.innerHTML = h + "</tbody>";
+      tb.setAttribute("data-g", g.key);
+    }
+    draw(0);
+    onReveal(tb);
+    tb.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-t]");
+      if (b) showInCorpus({ tier: b.getAttribute("data-t") }, tb.getAttribute("data-g") + ":" + b.getAttribute("data-i"));
+    });
+    $$("#evSeg button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = +b.getAttribute("data-ev");
+        $("#evSeg").setAttribute("data-v", i);
+        $$("#evSeg button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        tb.classList.remove("in");
+        draw(i);
+        void tb.offsetWidth;
+        tb.classList.add("in");
+      });
+    });
   })();
 
   /* =====================================================================
@@ -857,14 +1058,25 @@
      ===================================================================== */
   var TREE_TIERS = ["exact", "certified/distributional", "DP-bounded", "approximate", "no formal guarantee"];
   var wz = { at: 0, path: [], hit: -1 };
-  var wzView = $("#wzViewport"), wzProg = $("#wzProgress"), ladderEl = $("#ladder");
-  wzProg.innerHTML = TREE_TIERS.map(function () { return "<li></li>"; }).join("");
+  var wzView = $("#wzViewport"), ladderEl = $("#ladder");
   ladderEl.innerHTML = TREE_TIERS.map(function (t, i) {
     var L = P.ladder[i], n = tierCount(t);
-    return '<div class="rung" role="listitem" data-i="' + i + '"><h4>' + sw(t) + esc(L.tier) + '</h4><p class="rn">' + n + "<small>" + (n === 1 ? "study" : "studies") + "</small></p>" +
-      "<dl><dt>Formal object</dt><dd>" + esc(L.object) + "</dd><dt>Does not prove</dt><dd>" + esc(L.notprove) + "</dd></dl></div>";
+    return '<div class="rung" data-t="' + esc(t) + '"><button type="button" aria-expanded="false" aria-controls="rung' + i + '">' + esc(L.tier) + "<span>" + plural(n, "study", "studies") + '</span></button><div class="rung-body" id="rung' + i + '"><div><dl><dt>Formal object</dt><dd>' +
+      esc(L.object) + "</dd><dt>Assumptions</dt><dd>" + esc(L.assumptions) + "</dd><dt>Supports</dt><dd>" + esc(L.supports) + "</dd><dt>Does not prove</dt><dd>" + esc(L.notprove) + "</dd><dt>Evidence to request</dt><dd>" + esc(L.artifact) + "</dd></dl></div></div></div>";
   }).join("");
-  $("#treeNotes").innerHTML = paras(P.ruleExtra) + "<p>" + esc(P.ladderNote) + "</p><p>The ladder below is Table " + esc(P.refs.tierTable) + " of the paper.</p>";
+  function openRung(i) {
+    $$(".rung", ladderEl).forEach(function (r, j) {
+      r.classList.toggle("open", j === i);
+      $("button", r).setAttribute("aria-expanded", j === i ? "true" : "false");
+    });
+  }
+  ladderEl.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    var r = b.closest(".rung");
+    openRung(r.classList.contains("open") ? -1 : $$(".rung", ladderEl).indexOf(r));
+  });
+  $("#treeNotes").innerHTML = paras(P.ruleExtra) + "<p>" + esc(P.ladderNote) + "</p><p>The ladder is Table " + esc(P.refs.tierTable) + " of the paper.</p>";
 
   function wzCard() {
     var h;
@@ -876,14 +1088,11 @@
     } else {
       var t = TREE_TIERS[wz.hit], L = P.ladder[wz.hit], n = tierCount(t), marks = "";
       for (var k = 0; k < n; k++) marks += sw(t, k);
-      h = '<div class="wz-card wz-result"><p class="wz-step">Tier reached after ' + plural(wz.path.length + (wz.hit === TREE_TIERS.length - 1 ? 1 : 0), "rule", "rules") + "</p>" +
-        "<h3>" + sw(t) + esc(L.tier) + '</h3><p class="wz-count">' + n + " of " + STUDIES.length + " coded studies sit on this tier</p>" +
+      h = '<div class="wz-card wz-result"><p class="wz-step">' + (wz.hit === TREE_TIERS.length - 1 ? "No earlier rule applies" : "Rule " + (wz.hit + 1) + " applies") + "</p>" +
+        "<h3>" + esc(L.tier) + '</h3><p class="wz-count">' + (n ? n + " of the " + STUDIES.length + " coded studies are on this tier" : "No coded study is on this tier") + "</p>" +
         (n ? '<div class="tmarks" aria-hidden="true">' + marks + "</div>" : "") +
-        "<dl><dt>Formal object</dt><dd>" + esc(L.object) + "</dd><dt>Assumptions</dt><dd>" + esc(L.assumptions) + "</dd>" +
-        "<dt>Supports</dt><dd>" + esc(L.supports) + "</dd><dt>Does not prove</dt><dd>" + esc(L.notprove) + "</dd>" +
-        "<dt>Evidence to request</dt><dd>" + esc(L.artifact) + "</dd></dl>" +
         (t === "DP-bounded" ? '<p class="note">' + esc(P.dpNote.join(" ")) + "</p>" : "") +
-        '<div class="wz-actions"><button type="button" class="btn btn-primary" data-wz="see">See these studies' + icon("arrow-right") + "</button>" +
+        '<div class="wz-actions"><button type="button" class="btn btn-primary" data-wz="see"' + (n ? "" : " hidden") + ">See these studies" + icon("arrow-right") + "</button>" +
         '<button type="button" class="btn" data-wz="reset">Start over</button></div></div>';
     }
     return h;
@@ -900,12 +1109,9 @@
       if (dir < 0) card.style.animationName = "wz-in-back";
     } else if (old) old.parentNode.removeChild(old);
     wzView.appendChild(card);
-    $$("li", wzProg).forEach(function (li, i) {
-      li.classList.toggle("done", wz.hit < 0 ? i < wz.at : i < wz.hit);
-      li.classList.toggle("hit", i === wz.hit);
-    });
-    ladderEl.classList.toggle("has-hit", wz.hit >= 0);
-    $$(".rung", ladderEl).forEach(function (r, i) { r.classList.toggle("hit", i === wz.hit); });
+    var cur = wz.hit < 0 ? wz.at : wz.hit;
+    $$(".rung", ladderEl).forEach(function (r, i) { r.classList.toggle("passed", wz.hit < 0 ? i < cur : i !== cur); });
+    openRung(cur);
   }
   wzView.addEventListener("click", function (e) {
     var b = e.target.closest("[data-wz]");
@@ -919,8 +1125,7 @@
     } else if (a === "back") { wz.path.pop(); wz.at = Math.max(0, wz.at - 1); dir = -1; }
     else if (a === "reset") { wz = { at: 0, path: [], hit: -1 }; dir = -1; }
     else if (a === "see") {
-      setGroup("tier");
-      $("#corpus").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" });
+      showInCorpus({ tier: TREE_TIERS[wz.hit] });
       return;
     }
     wzPaint(dir);
@@ -933,42 +1138,60 @@
      Case study: the audit file and the paper's reading
      ===================================================================== */
   (function () {
+    /* the case's central numbers, from the second pair of Figure 6 */
+    var pr = P.pairs[1], val = {};
+    pr.points.forEach(function (q) { val[q.el] = q; });
+    $("#attack").innerHTML = "<h3>Share of Harry Potter questions the model answers correctly</h3><dl class=\"atk\">" +
+      [["reference", "Original model", ""], ["reported", "After unlearning", "rep"], ["stress", "Under attack, questions seen", "str"], ["stress2", "Under attack, held out", "str"]].map(function (r, i) {
+        return "<dt>" + r[1] + '</dt><dd><span class="ab ' + r[2] + '" style="--w:' + (100 * val[r[0]].v / val.reference.v).toFixed(1) + "%;--k:" + i + '"></span><b>' + esc(val[r[0]].shown) + "%</b></dd>";
+      }).join("") + "</dl><figcaption>Schwinn et al. (2024), an embedding-space attack with full access to the weights, on their 55 questions.</figcaption>";
+    onReveal($("#attack"));
+
     var claim = P.claim.replace(/\s*\(Microsoft, 2023\)\.?$/, "");
-    var h = '<header class="df-head"><div><p class="df-title">Llama2-7b-WhoIsHarryPotter</p><dl>' +
-      "<dt>Base model</dt><dd>Llama2-7b-chat</dd><dt>Audited from</dt><dd>Public artifacts only</dd>" +
-      "<dt>File</dt><dd>Table " + esc(P.refs.caseTable) + ", Section " + esc(P.refs.caseSection) + "</dd></dl></div>" +
-      '<p class="stamp">No formal<br>guarantee</p></header>';
-    h += '<blockquote class="df-claim">' + esc(claim) + ".<small>The claim on the model card (Microsoft, 2023)</small></blockquote>";
+    var heads = ["Finding or code", "What an auditor can inspect", "What is not available"];
+    var h = '<header class="df-head"><div><p class="df-title">Llama2-7b-WhoIsHarryPotter</p>' +
+      '<blockquote class="df-claim">' + esc(claim) + ".<small>Microsoft (2023)</small></blockquote></div>" +
+      '<p class="stamp">No formal<br>guarantee</p></header>' +
+      '<table class="df-table"><thead><tr><th scope="col">Element</th>' + heads.map(function (x) { return '<th scope="col">' + x + "</th>"; }).join("") + "</tr></thead><tbody>";
     P.caseRows.forEach(function (r, i) {
-      h += '<div class="df-row"><div class="df-el">' + esc(r.element) + '</div><div class="df-body">' +
-        '<div><span class="k">Finding or code</span>' + esc(r.finding) + '<span class="src">' + esc(r.source) + "</span></div>" +
-        '<div><span class="k">What an auditor can inspect</span>' + esc(r.inspect) + "</div>" +
-        '<div><span class="k">What is not available</span><div class="redact" style="--k:' + i + '">' + esc(r.missing) + "</div></div></div></div>";
+      h += '<tr><th scope="row">' + esc(r.element) + '</th><td data-h="' + heads[0] + '">' + esc(cap(r.finding)) + '<span class="src">' + esc(r.source.replace(/^\(|\)$/g, "")) + "</span></td>" +
+        '<td data-h="' + heads[1] + '">' + esc(r.inspect) + '</td><td data-h="' + heads[2] + '"><span class="redact" style="--k:' + i + '">' + esc(r.missing) + "</span></td></tr>";
     });
-    h += '<p class="df-foot"><b>Table ' + esc(P.refs.caseTable) + "</b>" + esc(P.caseCaption) + "</p>";
+    h += '</tbody></table><p class="df-foot"><b>Table ' + esc(P.refs.caseTable) + "</b>" + esc(P.caseCaption) + "</p>";
     var dos = $("#dossier");
     dos.innerHTML = h;
     onReveal(dos);
+
+    /* the paper's reading, one part at a time, broken into short paragraphs of three sentences */
+    function shortParas(x) {
+      var sent = x.replace(/\b(et al|p|pp|Eq|vs|No)\. /g, "$1.\u0001").replace(/([.!?]) (?=[A-Z])/g, "$1\u0002").split("\u0002"), out = [];
+      for (var i = 0; i < sent.length; i += 3) out.push(sent.slice(i, i + 3).join(" ").replace(/\u0001/g, " "));
+      if (out.length > 1 && out[out.length - 1].length < 90) out.splice(-2, 2, out[out.length - 2] + " " + out[out.length - 1]);
+      return paras(out);
+    }
     var parts = P.case.parts.map(function (p) { return { t: p.title.replace(/\.$/, ""), x: p.text }; });
-    if (P.case.closing) parts.push({ t: "What the case shows", x: P.case.closing });
-    $("#sheet").innerHTML = parts.map(function (p, i) {
-      return '<details class="part"' + (i === 0 ? " open" : "") + '><summary><span class="pn">' + (i + 1 < 10 ? "0" : "") + (i + 1) + "</span>" + esc(p.t) +
-        '<span class="pc" aria-hidden="true"></span></summary><div class="pbody"><p>' + esc(p.x) + "</p></div></details>";
-    }).join("");
-    $$("#sheet .part").forEach(function (d) {
-      var sum = $("summary", d), body = $(".pbody", d);
-      sum.addEventListener("click", function (e) {
-        if (REDUCED || !body.animate) return;
-        e.preventDefault();
-        if (d.open) {
-          var a = body.animate([{ height: body.offsetHeight + "px", opacity: 1 }, { height: "0px", opacity: 0 }], { duration: 320, easing: "cubic-bezier(.22,1,.36,1)" });
-          a.onfinish = function () { d.open = false; };
-        } else {
-          d.open = true;
-          body.animate([{ height: "0px", opacity: 0 }, { height: body.offsetHeight + "px", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.22,1,.36,1)" });
-        }
-      });
+    if (P.case.closing) parts.unshift({ t: "What the case shows", x: P.case.closing });
+    var tabs = $("#rdTabs"), body = $("#rdBody");
+    tabs.innerHTML = parts.map(function (p, i) { return '<button type="button" role="tab" id="rd' + i + '" aria-controls="rdBody" data-i="' + i + '">' + esc(p.t) + "</button>"; }).join("");
+    function show(i, focus) {
+      $$("button", tabs).forEach(function (b, j) { b.setAttribute("aria-selected", i === j ? "true" : "false"); b.tabIndex = i === j ? 0 : -1; if (focus && i === j) b.focus(); });
+      body.setAttribute("aria-labelledby", "rd" + i);
+      body.innerHTML = shortParas(parts[i].x) + (/Figure 5/.test(parts[i].x) ? '<button type="button" class="btn btn-small" data-fig="case_evidence">' + icon("arrows-out") + "Open Figure 5</button>" : "");
+      body.classList.remove("swap"); void body.offsetWidth; body.classList.add("swap");
+    }
+    tabs.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (!b) return;
+      show(+b.getAttribute("data-i"));
+      if (window.innerWidth <= 1040) body.scrollIntoView({ block: "nearest", behavior: REDUCED ? "auto" : "smooth" });
     });
+    tabs.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      show((+e.target.getAttribute("data-i") + d + parts.length) % parts.length, true);
+    });
+    show(0);
   })();
 
   /* =====================================================================
@@ -1077,13 +1300,15 @@
     var gal = $("#gallery");
     var names = Object.keys(P.figs).sort(function (a, b) { return +P.figs[a].number - +P.figs[b].number; });
     gal.innerHTML = names.map(function (n) { return figHtml(n); }).join("");
-    function stepW() { var f = $(".fig", gal); return f ? f.getBoundingClientRect().width + parseFloat(getComputedStyle(gal).columnGap || 24) : 600; }
+    var figs = $$(".fig", gal);
+    function leftOf(f) { return f.offsetLeft - figs[0].offsetLeft; }
+    function at() { var b = 0; figs.forEach(function (f, i) { if (Math.abs(leftOf(f) - gal.scrollLeft) < Math.abs(leftOf(figs[b]) - gal.scrollLeft)) b = i; }); return b; }
     function sync() {
       var max = gal.scrollWidth - gal.clientWidth - 2;
       $("#galPrev").disabled = gal.scrollLeft <= 2;
       $("#galNext").disabled = gal.scrollLeft >= max;
     }
-    function go(d) { gal.scrollBy({ left: d * stepW(), behavior: REDUCED ? "auto" : "smooth" }); }
+    function go(d) { gal.scrollTo({ left: leftOf(figs[Math.max(0, Math.min(figs.length - 1, at() + d))]), behavior: REDUCED ? "auto" : "smooth" }); }
     $("#galPrev").addEventListener("click", function () { go(-1); });
     $("#galNext").addEventListener("click", function () { go(1); });
     gal.addEventListener("scroll", function () { window.requestAnimationFrame(sync); }, { passive: true });
@@ -1108,7 +1333,7 @@
       if (!down) return;
       down = null;
       if (dragMoved) {
-        var w = stepW(), target = Math.round(gal.scrollLeft / w) * w;
+        var target = leftOf(figs[at()]);
         gal.classList.remove("dragging");
         gal.scrollTo({ left: target, behavior: REDUCED ? "auto" : "smooth" });
         setTimeout(function () { dragMoved = false; }, 0);
@@ -1228,6 +1453,12 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { label.textContent = "Select the text to copy"; });
   });
 
+  /* ---------------- Menu for narrow screens ---------------- */
+  var menu = $("#menu");
+  $("#menuBtn").addEventListener("click", function () { menu.showModal(); });
+  $("#menuClose").addEventListener("click", function () { menu.close(); });
+  menu.addEventListener("click", function (e) { if (e.target.closest("a")) menu.close(); });
+
   /* ---------------- Header: border on scroll, active section with a sliding indicator ---------------- */
   var bar = $("#bar"), navEl = $("#nav"), navInd = $("#navInd"), activeLink = null;
   function moveNavInd() {
@@ -1286,9 +1517,14 @@
 
   /* ---------------- Start ---------------- */
   renderList();
+  renderFilters();
   story.layout("hero", false);
   syncStep();
-  xs.layout("explore", false);
+  buildPhone();
+  if (isPhone()) {
+    $$(".step[data-step]").forEach(function (st) { onReveal($(".stats", st), function () { countStep(st.getAttribute("data-step")); }); });
+  }
+  xs.layout(exScene(), false);
   var started = false;
   function start() {
     if (started) return;
@@ -1296,16 +1532,16 @@
     heroDisplay();
     splitHeadings();
     if (ST) ST.refresh();
-    var n = $(".lede .num[data-count]");
     if (REDUCED) { $("#marks").classList.remove("intro"); return; }
-    /* the squares drop in grey along a diagonal, then the audit line reads their tiers */
-    story.layout(story.scene, false);
-    STUDIES.forEach(function (s) { story.markOf[s.id].classList.add("unread"); });
-    STUDIES.forEach(function (st) { var p = story.geom[st.id]; story.markOf[st.id].style.setProperty("--d", (p ? p.d * 1.4 + 200 : 0) + "ms"); });
-    requestAnimationFrame(function () { requestAnimationFrame(function () { $("#marks").classList.remove("intro"); }); });
-    setTimeout(function () { if (story.scene === "hero") STUDIES.forEach(function (st) { story.markOf[st.id].style.setProperty("--d", "0ms"); }); }, 1700);
-    if (story.scene === "hero") runScan(900); else STUDIES.forEach(function (s) { story.markOf[s.id].classList.remove("unread"); });
-    if (n) setTimeout(function () { countUp(n, +n.getAttribute("data-count"), 1400); }, 600);
+    /* the wall arrives unread, then the audit line reads the tiers from left to right */
+    var S = isPhone() && phoneStages ? phoneStages.hero : story, marks = S === story ? $("#marks") : null;
+    S.layout(S === story ? story.scene : "hero", false);
+    if (marks) {
+      STUDIES.forEach(function (st) { var p = S.geom[st.id]; S.markOf[st.id].style.setProperty("--d", (p ? p.d : 0) + "ms"); });
+      requestAnimationFrame(function () { requestAnimationFrame(function () { marks.classList.remove("intro"); }); });
+      setTimeout(function () { if (story.scene === "hero") STUDIES.forEach(function (st) { S.markOf[st.id].style.setProperty("--d", "0ms"); }); }, 1100);
+    }
+    if (S.scene === "hero") runScan(S, 650);
   }
   /* the explorer's squares pop in the first time it is seen */
   if (!REDUCED) {
@@ -1320,7 +1556,8 @@
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () {
       if (story.scene !== "hero") story.layout(story.scene, false);
-      xs.layout("explore", false);
+      if (phoneStages) Object.keys(phoneStages).forEach(function (k) { phoneStages[k].layout(k, false); });
+      xs.layout(exScene(), false);
       start();
     });
     setTimeout(start, 1500);
@@ -1332,7 +1569,9 @@
     rz = setTimeout(function () {
       if (story.scene === "hero") finishScan();
       story.layout(story.scene, false);
-      if (!$("#xfield").hidden) xs.layout("explore", false);
+      buildPhone();
+      if (phoneStages && isPhone()) Object.keys(phoneStages).forEach(function (k) { phoneStages[k].layout(k, false); });
+      if (!$("#xfield").hidden) xs.layout(exScene(), false);
       if (Math.abs(window.innerWidth - lastW) > 40) { lastW = window.innerWidth; }
       moveNavInd();
     }, 120);
