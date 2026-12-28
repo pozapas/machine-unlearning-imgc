@@ -1,0 +1,17 @@
+survey,SC1 Centralized,SC2 Federated,SC3 Graph,SC4 LLM,SC5 Generative,OR1 Target vs. mechanism,OR2 Guarantee axis,OR3 Context axis,EV1 Formal vs. empirical,EV2 Audit evidence,EV3 Threats,ME1 Search protocol,ME2 Inter-coder agreement
+"Nguyen et al. (2025), A Survey of Machine Unlearning",full,full,full,full,full,full,full,partial,full,full,partial,absent,absent
+"Xu et al. (2024), Machine Unlearning: A Survey",full,partial,partial,absent,absent,partial,full,partial,full,full,full,absent,absent
+"Shaik et al. (2025), Exploring the Landscape of Machine Unlearning: A Comprehensive Survey and Taxonomy",full,partial,partial,partial,absent,partial,partial,absent,partial,partial,partial,absent,absent
+"Xu et al. (2024), Machine Unlearning: Solutions and Challenges",full,partial,full,partial,absent,partial,full,partial,full,full,partial,absent,absent
+"Qu et al. (2024), Learn to Unlearn: Insights Into Machine Unlearning",full,absent,absent,absent,absent,absent,full,absent,partial,full,full,partial,absent
+"Wang et al. (2026), Machine Unlearning: A Comprehensive Survey",full,full,full,full,full,partial,partial,full,partial,full,full,full,absent
+"Liu et al. (2025), Rethinking machine unlearning for large language models",partial,partial,partial,full,partial,full,partial,partial,partial,partial,partial,absent,absent
+"Le-Khac and Truong (2025), A survey on large language models unlearning: taxonomy, evaluations, and future directions",partial,partial,absent,full,partial,partial,partial,partial,partial,partial,full,full,partial
+"Ren et al. (2025), SoK: Machine Unlearning for Large Language Models",partial,absent,absent,full,partial,partial,partial,partial,partial,partial,full,absent,absent
+"Romandini et al. (2025), Federated Unlearning: A Survey on Methods, Design Guidelines, and Evaluation Metrics",partial,full,partial,absent,absent,full,partial,partial,partial,full,full,absent,absent
+"Liu et al. (2025), A Survey on Federated Unlearning: Challenges, Methods, and Future Directions",partial,full,partial,partial,absent,full,partial,partial,partial,full,full,absent,absent
+"Said et al. (2027), A survey of graph unlearning",partial,absent,full,partial,absent,partial,full,partial,full,partial,absent,partial,absent
+"Liu et al. (2024), Machine Unlearning in Generative AI: A Survey",partial,absent,absent,full,full,partial,partial,partial,partial,partial,partial,absent,absent
+"Xue et al. (2026), Towards Reliable Forgetting: A Survey on Machine Unlearning Verification",partial,partial,partial,partial,partial,partial,partial,partial,full,full,full,absent,absent
+"Liu et al. (2025), Threats, Attacks, and Defenses in Machine Unlearning: A Survey",partial,full,partial,full,absent,partial,partial,partial,partial,partial,full,absent,absent
+This paper,full,full,full,full,full,full,full,full,full,full,full,full,full
