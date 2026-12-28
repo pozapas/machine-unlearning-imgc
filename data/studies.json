@@ -1,6 +1,9 @@
 [
   {
     "id": "nguyen-2020-variational",
+    "record_id": "C001",
+    "route": "B",
+    "coding": "D",
     "title": "Variational Bayesian Unlearning",
     "authors": [
       "Quoc Phong Nguyen",
@@ -62,6 +65,9 @@
   },
   {
     "id": "shi-2024-muse",
+    "record_id": "C002",
+    "route": "A",
+    "coding": "D",
     "title": "MUSE: Machine Unlearning Six-Way Evaluation for Language Models",
     "authors": [
       "Weijia Shi",
@@ -130,6 +136,9 @@
   },
   {
     "id": "w-2025-distillation",
+    "record_id": "C003",
+    "route": "O",
+    "coding": "D",
     "title": "Distillation Robustifies Unlearning",
     "authors": [
       "Lee, Bruce W.",
@@ -197,6 +206,9 @@
   },
   {
     "id": "liu-2024-large",
+    "record_id": "C004",
+    "route": "A",
+    "coding": "D",
     "title": "Large Language Model Unlearning via Embedding-Corrupted Prompts",
     "authors": [
       "Chris Liu",
@@ -259,6 +271,9 @@
   },
   {
     "id": "jia-2023-model",
+    "record_id": "C006",
+    "route": "A",
+    "coding": "D",
     "title": "Model Sparsity Can Simplify Machine Unlearning",
     "authors": [
       "Jinghan Jia",
@@ -325,6 +340,9 @@
   },
   {
     "id": "thudi-2021-the",
+    "record_id": "C007",
+    "route": "B",
+    "coding": "D",
     "title": "On the Necessity of Auditable Algorithmic Definitions for Machine Unlearning",
     "authors": [
       "Anvith Thudi",
@@ -387,6 +405,9 @@
   },
   {
     "id": "fan-2024-simplicity",
+    "record_id": "C008",
+    "route": "A",
+    "coding": "D",
     "title": "Simplicity Prevails: Rethinking Negative Preference Optimization for LLM Unlearning",
     "authors": [
       "Chongyu Fan",
@@ -452,6 +473,9 @@
   },
   {
     "id": "shen-2025-llm",
+    "record_id": "C009",
+    "route": "A",
+    "coding": "D",
     "title": "LLM Unlearning via Neural Activation Redirection",
     "authors": [
       "William F. Shen",
@@ -518,6 +542,9 @@
   },
   {
     "id": "shi-2026-orthoeraser",
+    "record_id": "C011",
+    "route": "A",
+    "coding": "D",
     "title": "OrthoEraser: Coupled-Neuron Orthogonal Projection for Concept Erasure",
     "authors": [
       "Chuancheng Shi",
@@ -582,6 +609,9 @@
   },
   {
     "id": "jang-2022-knowledge",
+    "record_id": "C012",
+    "route": "A",
+    "coding": "D",
     "title": "Knowledge Unlearning for Mitigating Privacy Risks in Language Models",
     "authors": [
       "Joel Jang",
@@ -647,6 +677,9 @@
   },
   {
     "id": "tarun-2022-deep",
+    "record_id": "C013",
+    "route": "B",
+    "coding": "D",
     "title": "Deep Regression Unlearning",
     "authors": [
       "Ayush K Tarun",
@@ -709,6 +742,9 @@
   },
   {
     "id": "chen-2025-safeeraser",
+    "record_id": "C014",
+    "route": "A",
+    "coding": "D",
     "title": "SafeEraser: Enhancing Safety in Multimodal Large Language Models through Multimodal Machine Unlearning",
     "authors": [
       "Junkai Chen",
@@ -776,6 +812,9 @@
   },
   {
     "id": "fan-2025-towards",
+    "record_id": "C016",
+    "route": "A",
+    "coding": "D",
     "title": "Towards LLM Unlearning Resilient to Relearning Attacks: A Sharpness-Aware Minimization Perspective and Beyond",
     "authors": [
       "Chongyu Fan",
@@ -840,6 +879,9 @@
   },
   {
     "id": "chen-2022-recommendation",
+    "record_id": "C017",
+    "route": "A",
+    "coding": "D",
     "title": "Recommendation Unlearning",
     "authors": [
       "Chong Chen",
@@ -902,6 +944,9 @@
   },
   {
     "id": "gandikota-2023-erasing",
+    "record_id": "C018",
+    "route": "B",
+    "coding": "D",
     "title": "Erasing Concepts from Diffusion Models",
     "authors": [
       "Rohit Gandikota",
@@ -964,6 +1009,9 @@
   },
   {
     "id": "chen-2023-unlearn",
+    "record_id": "C020",
+    "route": "A",
+    "coding": "D",
     "title": "Unlearn What You Want to Forget: Efficient Unlearning for LLMs",
     "authors": [
       "Jiaao Chen",
@@ -1024,6 +1072,9 @@
   },
   {
     "id": "shumailov-2024-ununlearning",
+    "record_id": "C021",
+    "route": "A",
+    "coding": "D",
     "title": "UnUnlearning: Unlearning is not sufficient for content regulation in advanced generative AI",
     "authors": [
       "Ilia Shumailov",
@@ -1091,6 +1142,9 @@
   },
   {
     "id": "hu-2025-exact",
+    "record_id": "C022",
+    "route": "A",
+    "coding": "D",
     "title": "Exact and Efficient Unlearning for Large Language Model-Based Recommendation",
     "authors": [
       "Zhiyu Hu",
@@ -1155,6 +1209,9 @@
   },
   {
     "id": "wu-2023-gif",
+    "record_id": "C023",
+    "route": "O",
+    "coding": "D",
     "title": "GIF: A General Graph Unlearning Strategy via Influence Function",
     "authors": [
       "Jiancan Wu",
@@ -1219,6 +1276,9 @@
   },
   {
     "id": "schramowski-2023-safe",
+    "record_id": "C024",
+    "route": "O",
+    "coding": "D",
     "title": "Safe Latent Diffusion: Mitigating Inappropriate Degeneration in Diffusion Models",
     "authors": [
       "Patrick Schramowski",
@@ -1281,6 +1341,9 @@
   },
   {
     "id": "chen-2026-cure",
+    "record_id": "C025",
+    "route": "A",
+    "coding": "D",
     "title": "CURE: Circuit-Aware Unlearning for LLM-based Recommendation",
     "authors": [
       "Ziheng Chen",
@@ -1347,6 +1410,9 @@
   },
   {
     "id": "zhai-2026-maximizing",
+    "record_id": "C026",
+    "route": "A",
+    "coding": "D",
     "title": "Maximizing Local Entropy Where It Matters: Prefix-Aware Localized LLM Unlearning",
     "authors": [
       "Naixin Zhai",
@@ -1412,9 +1478,12 @@
   },
   {
     "id": "farashah-2026-multilingual",
+    "record_id": "C027",
+    "route": "A",
+    "coding": "D",
     "title": "Multilingual Amnesia: On the Transferability of Unlearning in Multilingual LLMs",
     "authors": [
-      "Alireza dehghanpour farashah",
+      "Alireza Dehghanpour Farashah",
       "Aditi Khandelwal",
       "Marylou Fauchard",
       "Zhuan Shi",
@@ -1476,6 +1545,9 @@
   },
   {
     "id": "gu-2024-unlearning",
+    "record_id": "C028",
+    "route": "O",
+    "coding": "D",
     "title": "Unlearning during Learning: An Efficient Federated Machine Unlearning Method",
     "authors": [
       "Hanlin Gu",
@@ -1541,6 +1613,9 @@
   },
   {
     "id": "brophy-2020-machine",
+    "record_id": "C029",
+    "route": "B",
+    "coding": "D",
     "title": "Machine Unlearning for Random Forests",
     "authors": [
       "Jonathan Brophy",
@@ -1601,6 +1676,9 @@
   },
   {
     "id": "gao-2022-verifi",
+    "record_id": "C031",
+    "route": "A",
+    "coding": "D",
     "title": "VeriFi: Towards Verifiable Federated Unlearning",
     "authors": [
       "Xiangshan Gao",
@@ -1667,6 +1745,9 @@
   },
   {
     "id": "bui-2024-newton",
+    "record_id": "C032",
+    "route": "O",
+    "coding": "D",
     "title": "On Newton's Method to Unlearn Neural Networks",
     "authors": [
       "Nhung Bui",
@@ -1730,6 +1811,9 @@
   },
   {
     "id": "yan-2022-arcane",
+    "record_id": "C033",
+    "route": "A",
+    "coding": "D",
     "title": "ARCANE: An Efficient Architecture for Exact Machine Unlearning",
     "authors": [
       "Haonan Yan",
@@ -1794,6 +1878,9 @@
   },
   {
     "id": "gong-2024-reliable",
+    "record_id": "C034",
+    "route": "A",
+    "coding": "D",
     "title": "Reliable and Efficient Concept Erasure of Text-to-Image Diffusion Models",
     "authors": [
       "Chao Gong",
@@ -1857,6 +1944,9 @@
   },
   {
     "id": "li-2025-forget",
+    "record_id": "C035",
+    "route": "O",
+    "coding": "D",
     "title": "Forget the Token and Pixel: Rethinking Gradient Ascent for Concept Unlearning in Multimodal Generative Models",
     "authors": [
       "Jiaqi Li",
@@ -1925,9 +2015,12 @@
   },
   {
     "id": "chen-2022-federated",
+    "record_id": "C036",
+    "route": "A",
+    "coding": "D",
     "title": "Federated Unlearning with Knowledge Distillation",
     "authors": [
-      "Wu Chen",
+      "Chen Wu",
       "Sencun Zhu",
       "Prasenjit Mitra"
     ],
@@ -1986,6 +2079,9 @@
   },
   {
     "id": "golatkar-2019-eternal",
+    "record_id": "C038",
+    "route": "A",
+    "coding": "D",
     "title": "Eternal Sunshine of the Spotless Net: Selective Forgetting in Deep Networks",
     "authors": [
       "Aditya Golatkar",
@@ -2047,6 +2143,9 @@
   },
   {
     "id": "izzo-2020-approximate",
+    "record_id": "C039",
+    "route": "B",
+    "coding": "D",
     "title": "Approximate Data Deletion from Machine Learning Models",
     "authors": [
       "Zachary Izzo",
@@ -2109,6 +2208,9 @@
   },
   {
     "id": "zhang-2024-defensive",
+    "record_id": "C040",
+    "route": "A",
+    "coding": "D",
     "title": "Defensive Unlearning with Adversarial Training for Robust Concept Erasure in Diffusion Models",
     "authors": [
       "Yimeng Zhang",
@@ -2176,6 +2278,9 @@
   },
   {
     "id": "yao-2023-large",
+    "record_id": "C041",
+    "route": "A",
+    "coding": "D",
     "title": "Large Language Model Unlearning",
     "authors": [
       "Yuanshun Yao",
@@ -2237,6 +2342,9 @@
   },
   {
     "id": "tutek-2025-measuring",
+    "record_id": "C042",
+    "route": "A",
+    "coding": "D",
     "title": "Measuring Chain of Thought Faithfulness by Unlearning Reasoning Steps",
     "authors": [
       "Martin Tutek",
@@ -2299,6 +2407,9 @@
   },
   {
     "id": "ramakrishna-2025-lume",
+    "record_id": "C043",
+    "route": "A",
+    "coding": "D",
     "title": "LUME: LLM Unlearning with Multitask Evaluations",
     "authors": [
       "Anil Ramakrishna",
@@ -2366,6 +2477,9 @@
   },
   {
     "id": "to-2025-harry",
+    "record_id": "C044",
+    "route": "O",
+    "coding": "D",
     "title": "Harry Potter is Still Here! Probing Knowledge Leakage in Targeted Unlearned Large Language Models",
     "authors": [
       "Bang Trinh Tran To",
@@ -2426,6 +2540,9 @@
   },
   {
     "id": "foster-2023-fast",
+    "record_id": "C045",
+    "route": "A",
+    "coding": "D",
     "title": "Fast Machine Unlearning without Retraining through Selective Synaptic Dampening",
     "authors": [
       "Jack D. Foster",
@@ -2487,6 +2604,9 @@
   },
   {
     "id": "shao-2026-baldro",
+    "record_id": "C046",
+    "route": "A",
+    "coding": "S",
     "title": "BalDRO: A Distributionally Robust Optimization based Framework for Large Language Model Unlearning",
     "authors": [
       "Pengyang Shao",
@@ -2552,6 +2672,9 @@
   },
   {
     "id": "sommer-2022-athena",
+    "record_id": "C047",
+    "route": "A",
+    "coding": "S",
     "title": "Athena: Probabilistic Verification of Machine Unlearning",
     "authors": [
       "David Sommer",
@@ -2614,6 +2737,9 @@
   },
   {
     "id": "golatkar-2021-mixed",
+    "record_id": "C048",
+    "route": "B",
+    "coding": "S",
     "title": "Mixed-Privacy Forgetting in Deep Networks",
     "authors": [
       "Aditya Golatkar",
@@ -2677,6 +2803,9 @@
   },
   {
     "id": "hayes-2024-inexact",
+    "record_id": "C049",
+    "route": "A",
+    "coding": "S",
     "title": "Inexact Unlearning Needs More Careful Evaluations to Avoid a False Sense of Privacy",
     "authors": [
       "Jamie Hayes",
@@ -2740,6 +2869,9 @@
   },
   {
     "id": "cao-2015-towards",
+    "record_id": "C050",
+    "route": "A",
+    "coding": "S",
     "title": "Towards Making Systems Forget with Machine Unlearning",
     "authors": [
       "Yinzhi Cao",
@@ -2800,6 +2932,9 @@
   },
   {
     "id": "zhang-2024-towards",
+    "record_id": "C051",
+    "route": "O",
+    "coding": "S",
     "title": "Towards Certified Unlearning for Deep Neural Networks",
     "authors": [
       "Binchi Zhang",
@@ -2862,6 +2997,9 @@
   },
   {
     "id": "zhang-2024-unlearncanvas",
+    "record_id": "C052",
+    "route": "A",
+    "coding": "S",
     "title": "UnlearnCanvas: Stylized Image Dataset for Enhanced Machine Unlearning Evaluation in Diffusion Models",
     "authors": [
       "Yihua Zhang",
@@ -2931,6 +3069,9 @@
   },
   {
     "id": "hu-2024-learn",
+    "record_id": "C053",
+    "route": "A",
+    "coding": "S",
     "title": "Learn What You Want to Unlearn: Unlearning Inversion Attacks against Machine Unlearning",
     "authors": [
       "Hongsheng Hu",
@@ -2993,6 +3134,9 @@
   },
   {
     "id": "ma-2020-learn",
+    "record_id": "C054",
+    "route": "B",
+    "coding": "S",
     "title": "Learn to Forget: Machine Unlearning via Neuron Masking",
     "authors": [
       "Zhuo Ma",
@@ -3057,6 +3201,9 @@
   },
   {
     "id": "zhang-2023-generate",
+    "record_id": "C055",
+    "route": "A",
+    "coding": "S",
     "title": "To Generate or Not? Safety-Driven Unlearned Diffusion Models Are Still Easy to Generate Unsafe Images ... For Now",
     "authors": [
       "Yimeng Zhang",
@@ -3123,9 +3270,12 @@
   },
   {
     "id": "jin-2024-machine",
+    "record_id": "C056",
+    "route": "A",
+    "coding": "S",
     "title": "Machine Unlearning of Pre-trained Large Language Models",
     "authors": [
-      "Yao Jin",
+      "Jin Yao",
       "Eli Chien",
       "Minxin Du",
       "Xinyao Niu",
@@ -3188,6 +3338,9 @@
   },
   {
     "id": "wang-2024-server",
+    "record_id": "C057",
+    "route": "A",
+    "coding": "S",
     "title": "Server-Initiated Federated Unlearning to Eliminate Impacts of Low-Quality Data",
     "authors": [
       "Pengfei Wang",
@@ -3254,6 +3407,9 @@
   },
   {
     "id": "premptis-2025-ails",
+    "record_id": "C059",
+    "route": "O",
+    "coding": "S",
     "title": "AILS-NTUA at SemEval-2025 Task 4: Parameter-Efficient Unlearning for Large Language Models using Data Chunking",
     "authors": [
       "Iraklis Premptis",
@@ -3318,6 +3474,9 @@
   },
   {
     "id": "chundawat-2022-can",
+    "record_id": "C060",
+    "route": "A",
+    "coding": "S",
     "title": "Can Bad Teaching Induce Forgetting? Unlearning in Deep Networks Using an Incompetent Teacher",
     "authors": [
       "Vikram S Chundawat",
@@ -3380,6 +3539,9 @@
   },
   {
     "id": "liu-2024-towards",
+    "record_id": "C061",
+    "route": "A",
+    "coding": "S",
     "title": "Towards Safer Large Language Models through Machine Unlearning",
     "authors": [
       "Zheyuan Liu",
@@ -3443,6 +3605,9 @@
   },
   {
     "id": "zhang-2026-differential",
+    "record_id": "C062",
+    "route": "A",
+    "coding": "S",
     "title": "Differential Vector Erasure: Unified Training-Free Concept Erasure for Flow Matching Models",
     "authors": [
       "Zhiqi Zhang",
@@ -3509,6 +3674,9 @@
   },
   {
     "id": "hu-2024-unlearning",
+    "record_id": "C063",
+    "route": "A",
+    "coding": "S",
     "title": "Unlearning or Obfuscating? Jogging the Memory of Unlearned LLMs via Benign Relearning",
     "authors": [
       "Shengyuan Hu",
@@ -3571,6 +3739,9 @@
   },
   {
     "id": "huo-2025-mmunlearner",
+    "record_id": "C064",
+    "route": "A",
+    "coding": "S",
     "title": "MMUnlearner: Reformulating Multimodal Machine Unlearning in the Era of Multimodal Large Language Models",
     "authors": [
       "Jiahao Huo",
@@ -3636,6 +3807,9 @@
   },
   {
     "id": "che-2023-fast",
+    "record_id": "C065",
+    "route": "O",
+    "coding": "S",
     "title": "Fast Federated Machine Unlearning with Nonlinear Functional Theory",
     "authors": [
       "Tianshi Che",
@@ -3702,6 +3876,9 @@
   },
   {
     "id": "zhang-2023-fedrecovery",
+    "record_id": "C066",
+    "route": "A",
+    "coding": "S",
     "title": "FedRecovery: Differentially Private Machine Unlearning for Federated Learning Frameworks",
     "authors": [
       "Lefeng Zhang",
@@ -3765,6 +3942,9 @@
   },
   {
     "id": "jin-2024-rwku",
+    "record_id": "C067",
+    "route": "A",
+    "coding": "S",
     "title": "RWKU: Benchmarking Real-World Knowledge Unlearning for Large Language Models",
     "authors": [
       "Zhuoran Jin",
@@ -3832,6 +4012,9 @@
   },
   {
     "id": "xiao-2025-the",
+    "record_id": "C068",
+    "route": "O",
+    "coding": "S",
     "title": "The Right to be Forgotten in Pruning: Unveil Machine Unlearning on Sparse Models",
     "authors": [
       "Yang Xiao",
@@ -3896,6 +4079,9 @@
   },
   {
     "id": "li-2024-the",
+    "record_id": "C069",
+    "route": "A",
+    "coding": "S",
     "title": "The WMDP Benchmark: Measuring and Reducing Malicious Use With Unlearning",
     "authors": [
       "Nathaniel Li",
@@ -4011,6 +4197,9 @@
   },
   {
     "id": "wang-2021-federated",
+    "record_id": "C070",
+    "route": "A",
+    "coding": "S",
     "title": "Federated Unlearning via Class-Discriminative Pruning",
     "authors": [
       "Junxiao Wang",
@@ -4073,6 +4262,9 @@
   },
   {
     "id": "liu-2023-certified",
+    "record_id": "C071",
+    "route": "O",
+    "coding": "S",
     "title": "Certified Minimax Unlearning with Generalization Rates and Deletion Capacity",
     "authors": [
       "Jiaqi Liu",
@@ -4135,6 +4327,9 @@
   },
   {
     "id": "chundawat-2022-zero",
+    "record_id": "C072",
+    "route": "A",
+    "coding": "S",
     "title": "Zero-Shot Machine Unlearning",
     "authors": [
       "Vikram S Chundawat",
@@ -4197,6 +4392,9 @@
   },
   {
     "id": "baumhauer-2020-machine",
+    "record_id": "C073",
+    "route": "A",
+    "coding": "S",
     "title": "Machine unlearning: linear filtration for logit-based classifiers",
     "authors": [
       "Thomas Baumhauer",
@@ -4258,6 +4456,9 @@
   },
   {
     "id": "minh-2023-circumventing",
+    "record_id": "C074",
+    "route": "O",
+    "coding": "S",
     "title": "Circumventing Concept Erasure Methods For Text-to-Image Generative Models",
     "authors": [
       "Pham, Minh",
@@ -4321,6 +4522,9 @@
   },
   {
     "id": "heng-2023-selective",
+    "record_id": "C075",
+    "route": "B",
+    "coding": "S",
     "title": "Selective Amnesia: A Continual Learning Approach to Forgetting in Deep Generative Models",
     "authors": [
       "Alvin J. R. Heng",
@@ -4381,6 +4585,9 @@
   },
   {
     "id": "ginart-2019-making",
+    "record_id": "C076",
+    "route": "A",
+    "coding": "S",
     "title": "Making AI Forget You: Data Deletion in Machine Learning",
     "authors": [
       "Antonio A. Ginart",
@@ -4443,6 +4650,9 @@
   },
   {
     "id": "mora-2025-federated",
+    "record_id": "C077",
+    "route": "O",
+    "coding": "S",
     "title": "Federated Unlearning Made Practical: Seamless Integration via Negated Pseudo-Gradients",
     "authors": [
       "Alessio Mora",
@@ -4505,6 +4715,9 @@
   },
   {
     "id": "li-2026-auditing",
+    "record_id": "C079",
+    "route": "A",
+    "coding": "S",
     "title": "Auditing Reasoning-Trace Memorization Claims after Unlearning with Head-Conditioned Canaries",
     "authors": [
       "Yanhang Li",
@@ -4566,6 +4779,9 @@
   },
   {
     "id": "eldan-2023-who",
+    "record_id": "C080",
+    "route": "A",
+    "coding": "S",
     "title": "Who's Harry Potter? Approximate Unlearning in LLMs",
     "authors": [
       "Ronen Eldan",
@@ -4626,6 +4842,9 @@
   },
   {
     "id": "maini-2024-tofu",
+    "record_id": "C081",
+    "route": "A",
+    "coding": "S",
     "title": "TOFU: A Task of Fictitious Unlearning for LLMs",
     "authors": [
       "Pratyush Maini",
@@ -4689,6 +4908,9 @@
   },
   {
     "id": "liu-2022-backdoor",
+    "record_id": "C082",
+    "route": "A",
+    "coding": "S",
     "title": "Backdoor Defense with Machine Unlearning",
     "authors": [
       "Yang Liu",
@@ -4754,6 +4976,9 @@
   },
   {
     "id": "neel-2020-descent",
+    "record_id": "C084",
+    "route": "B",
+    "coding": "S",
     "title": "Descent-to-Delete: Gradient-Based Methods for Machine Unlearning",
     "authors": [
       "Seth Neel",
@@ -4815,6 +5040,9 @@
   },
   {
     "id": "cheng-2026-machine",
+    "record_id": "C086",
+    "route": "A",
+    "coding": "S",
     "title": "Machine Unlearning under Retain-Forget Entanglement",
     "authors": [
       "Jingpu Cheng",
@@ -4877,6 +5105,9 @@
   },
   {
     "id": "deeb-2024-unlearning",
+    "record_id": "C087",
+    "route": "A",
+    "coding": "S",
     "title": "Do Unlearning Methods Remove Information from Language Model Weights?",
     "authors": [
       "Aghyad Deeb",
@@ -4937,6 +5168,9 @@
   },
   {
     "id": "pawelczyk-2023-context",
+    "record_id": "C088",
+    "route": "A",
+    "coding": "S",
     "title": "In-Context Unlearning: Language Models as Few Shot Unlearners",
     "authors": [
       "Martin Pawelczyk",
@@ -4998,6 +5232,9 @@
   },
   {
     "id": "liu-2021-federaser",
+    "record_id": "C089",
+    "route": "B",
+    "coding": "S",
     "title": "FedEraser: Enabling Efficient Client-Level Data Removal from Federated Learning Models",
     "authors": [
       "Gaoyang Liu",
@@ -5061,6 +5298,9 @@
   },
   {
     "id": "yu-2025-forgetme",
+    "record_id": "C090",
+    "route": "A",
+    "coding": "S",
     "title": "ForgetMe: Benchmarking the selective forgetting capabilities of generative models",
     "authors": [
       "Zhenyu Yu",
@@ -5124,6 +5364,9 @@
   },
   {
     "id": "xindi-2025-imu",
+    "record_id": "C091",
+    "route": "O",
+    "coding": "S",
     "title": "IMU: Influence-guided Machine Unlearning",
     "authors": [
       "Fan, Xindi",
@@ -5188,6 +5431,9 @@
   },
   {
     "id": "warnecke-2021-machine",
+    "record_id": "C092",
+    "route": "A",
+    "coding": "S",
     "title": "Machine Unlearning of Features and Labels",
     "authors": [
       "Alexander Warnecke",
@@ -5250,6 +5496,9 @@
   },
   {
     "id": "yu-2023-unlearning",
+    "record_id": "C093",
+    "route": "O",
+    "coding": "S",
     "title": "Unlearning Bias in Language Models by Partitioning Gradients",
     "authors": [
       "Charles Yu",
@@ -5313,6 +5562,9 @@
   },
   {
     "id": "tsai-2023-ring",
+    "record_id": "C094",
+    "route": "A",
+    "coding": "S",
     "title": "Ring-A-Bell! How Reliable are Concept Removal Methods for Diffusion Models?",
     "authors": [
       "Yu‐Lin Tsai",
@@ -5380,6 +5632,9 @@
   },
   {
     "id": "pan-2025-feature",
+    "record_id": "C095",
+    "route": "A",
+    "coding": "S",
     "title": "Feature-Based Machine Unlearning for Vertical Federated Learning in IoT Networks",
     "authors": [
       "Zijie Pan",
@@ -5445,6 +5700,9 @@
   },
   {
     "id": "schelter-2021-hedgecut",
+    "record_id": "C096",
+    "route": "B",
+    "coding": "S",
     "title": "HedgeCut: Maintaining Randomised Trees for Low-Latency Machine Unlearning",
     "authors": [
       "Sebastian Schelter",
@@ -5506,6 +5764,9 @@
   },
   {
     "id": "wang-2026-agentic",
+    "record_id": "C097",
+    "route": "A",
+    "coding": "S",
     "title": "Agentic Unlearning: When LLM Agent Meets Machine Unlearning",
     "authors": [
       "Bin Wang",
@@ -5572,6 +5833,9 @@
   },
   {
     "id": "jia-2024-soul",
+    "record_id": "C098",
+    "route": "A",
+    "coding": "S",
     "title": "SOUL: Unlocking the Power of Second-Order Optimization for LLM Unlearning",
     "authors": [
       "Jinghan Jia",
@@ -5638,6 +5902,9 @@
   },
   {
     "id": "zhong-2025-unlearning",
+    "record_id": "C099",
+    "route": "A",
+    "coding": "S",
     "title": "Unlearning through Knowledge Overwriting: Reversible Federated Unlearning via Selective Sparse Adapter",
     "authors": [
       "Zhengyi Zhong",
@@ -5703,6 +5970,9 @@
   },
   {
     "id": "ranjan-2026-razor",
+    "record_id": "C100",
+    "route": "A",
+    "coding": "S",
     "title": "RAZOR: Ratio-Aware Layer Editing for Targeted Unlearning in Vision Transformers and Diffusion Models",
     "authors": [
       "Ravi Ranjan",
@@ -5765,6 +6035,9 @@
   },
   {
     "id": "sekhari-2021-remember",
+    "record_id": "C101",
+    "route": "A",
+    "coding": "S",
     "title": "Remember What You Want to Forget: Algorithms for Machine Unlearning",
     "authors": [
       "Ayush Sekhari",
@@ -5827,6 +6100,9 @@
   },
   {
     "id": "ucki-2024-adversarial",
+    "record_id": "C102",
+    "route": "A",
+    "coding": "S",
     "title": "An Adversarial Perspective on Machine Unlearning for AI Safety",
     "authors": [
       "Jakub Łucki",
@@ -5891,6 +6167,9 @@
   },
   {
     "id": "khalil-2025-not",
+    "record_id": "C103",
+    "route": "A",
+    "coding": "S",
     "title": "NoT: Federated Unlearning via Weight Negation",
     "authors": [
       "Yasser H. Khalil",
@@ -5955,6 +6234,9 @@
   },
   {
     "id": "kumari-2023-ablating",
+    "record_id": "C105",
+    "route": "B",
+    "coding": "S",
     "title": "Ablating Concepts in Text-to-Image Diffusion Models",
     "authors": [
       "Nupur Kumari",
@@ -6019,6 +6301,9 @@
   },
   {
     "id": "lynch-2024-eight",
+    "record_id": "C106",
+    "route": "A",
+    "coding": "S",
     "title": "Eight Methods to Evaluate Robust Unlearning in LLMs",
     "authors": [
       "Aengus Lynch",
@@ -6082,6 +6367,9 @@
   },
   {
     "id": "chen-2021-graph",
+    "record_id": "C108",
+    "route": "A",
+    "coding": "S",
     "title": "Graph Unlearning",
     "authors": [
       "Min Chen",
@@ -6146,6 +6434,9 @@
   },
   {
     "id": "liu-2022-the",
+    "record_id": "C109",
+    "route": "A",
+    "coding": "S",
     "title": "The Right to be Forgotten in Federated Learning: An Efficient Realization with Rapid Retraining",
     "authors": [
       "Yi Liu",
@@ -6209,6 +6500,9 @@
   },
   {
     "id": "goel-2022-towards",
+    "record_id": "C110",
+    "route": "A",
+    "coding": "S",
     "title": "Towards Adversarial Evaluations for Inexact Machine Unlearning",
     "authors": [
       "Shashwat Goel",
@@ -6273,6 +6567,9 @@
   },
   {
     "id": "ranjan-2026-vla",
+    "record_id": "C111",
+    "route": "A",
+    "coding": "S",
     "title": "VLA-Forget: Vision-Language-Action Unlearning for Embodied Foundation Models",
     "authors": [
       "Ravi Ranjan",
@@ -6333,6 +6630,9 @@
   },
   {
     "id": "fan-2023-salun",
+    "record_id": "C112",
+    "route": "A",
+    "coding": "S",
     "title": "SalUn: Empowering Machine Unlearning via Gradient-based Weight Saliency in Both Image Classification and Generation",
     "authors": [
       "Chongyu Fan",
@@ -6397,6 +6697,9 @@
   },
   {
     "id": "song-2026-simulating",
+    "record_id": "C113",
+    "route": "A",
+    "coding": "S",
     "title": "Simulating Novice Students Using Machine Unlearning and Relearning in Large Language Models",
     "authors": [
       "Jiajia Song",
@@ -6458,6 +6761,9 @@
   },
   {
     "id": "dorna-2025-openunlearning",
+    "record_id": "C115",
+    "route": "A",
+    "coding": "S",
     "title": "OpenUnlearning: Accelerating LLM Unlearning via Unified Benchmarking of Methods and Metrics",
     "authors": [
       "Vineeth Dorna",
@@ -6523,6 +6829,9 @@
   },
   {
     "id": "chen-2020-when",
+    "record_id": "C116",
+    "route": "A",
+    "coding": "S",
     "title": "When Machine Unlearning Jeopardizes Privacy",
     "authors": [
       "Min Chen",
@@ -6587,6 +6896,9 @@
   },
   {
     "id": "shostack-2024-the",
+    "record_id": "C117",
+    "route": "O",
+    "coding": "S",
     "title": "The Boy Who Survived: Removing Harry Potter from an LLM is harder than reported",
     "authors": [
       "Adam Shostack"
@@ -6646,9 +6958,12 @@
   },
   {
     "id": "chen-2024-certified",
+    "record_id": "C118",
+    "route": "O",
+    "coding": "S",
     "title": "Certified Machine Unlearning via Noisy Stochastic Gradient Descent",
     "authors": [
-      "Ziang Chen",
+      "Eli Chien",
       "Haoyu Wang",
       "Ziang Chen",
       "Pan Li"
@@ -6708,6 +7023,9 @@
   },
   {
     "id": "kurmanji-2023-towards",
+    "record_id": "C119",
+    "route": "A",
+    "coding": "S",
     "title": "Towards Unbounded Machine Unlearning",
     "authors": [
       "Meghdad Kurmanji",
@@ -6770,6 +7088,9 @@
   },
   {
     "id": "fan-2024-challenging",
+    "record_id": "C120",
+    "route": "B",
+    "coding": "S",
     "title": "Challenging Forgets: Unveiling the Worst-Case Forget Sets in Machine Unlearning",
     "authors": [
       "Chongyu Fan",
@@ -6832,6 +7153,9 @@
   },
   {
     "id": "muresanu-2024-fast",
+    "record_id": "C121",
+    "route": "B",
+    "coding": "S",
     "title": "Fast Exact Unlearning for In-Context Learning Data for LLMs",
     "authors": [
       "Andrei Ioan Muresanu",
@@ -6894,6 +7218,9 @@
   },
   {
     "id": "guo-2019-certified",
+    "record_id": "C122",
+    "route": "A",
+    "coding": "S",
     "title": "Certified Data Removal from Machine Learning Models",
     "authors": [
       "Chuan Guo",
@@ -6956,6 +7283,9 @@
   },
   {
     "id": "ding-2026-ease",
+    "record_id": "C123",
+    "route": "A",
+    "coding": "S",
     "title": "EASE: Federated Multimodal Unlearning via Entanglement-Aware Anchor Closure",
     "authors": [
       "Zihao Ding",
@@ -7017,6 +7347,9 @@
   },
   {
     "id": "thudi-2021-unrolling",
+    "record_id": "C125",
+    "route": "A",
+    "coding": "S",
     "title": "Unrolling SGD: Understanding Factors Influencing Machine Unlearning",
     "authors": [
       "Anvith Thudi",
@@ -7079,6 +7412,9 @@
   },
   {
     "id": "zhang-2023-forget",
+    "record_id": "C126",
+    "route": "B",
+    "coding": "S",
     "title": "Forget-Me-Not: Learning to Forget in Text-to-Image Diffusion Models",
     "authors": [
       "Gong Zhang",
@@ -7142,6 +7478,9 @@
   },
   {
     "id": "garg-2020-formalizing",
+    "record_id": "C127",
+    "route": "B",
+    "coding": "S",
     "title": "Formalizing Data Deletion in the Context of the Right to Be Forgotten",
     "authors": [
       "Sanjam Garg",
@@ -7203,6 +7542,9 @@
   },
   {
     "id": "chen-2023-boundary",
+    "record_id": "C128",
+    "route": "A",
+    "coding": "S",
     "title": "Boundary Unlearning: Rapid Forgetting of Deep Networks via Shifting the Decision Boundary",
     "authors": [
       "Min Chen",
@@ -7266,6 +7608,9 @@
   },
   {
     "id": "triantafillou-2024-are",
+    "record_id": "C129",
+    "route": "A",
+    "coding": "S",
     "title": "Are we making progress in unlearning? Findings from the first NeurIPS unlearning competition",
     "authors": [
       "Eleni Triantafillou",
@@ -7339,6 +7684,9 @@
   },
   {
     "id": "tarun-2021-fast",
+    "record_id": "C130",
+    "route": "A",
+    "coding": "S",
     "title": "Fast Yet Effective Machine Unlearning",
     "authors": [
       "Ayush K Tarun",
@@ -7401,6 +7749,9 @@
   },
   {
     "id": "cywinski-2025-saeuron",
+    "record_id": "C131",
+    "route": "A",
+    "coding": "S",
     "title": "SAeUron: Interpretable Concept Unlearning in Diffusion Models with Sparse Autoencoders",
     "authors": [
       "Bartosz Cywiński",
@@ -7461,6 +7812,9 @@
   },
   {
     "id": "zhang-2024-from",
+    "record_id": "C132",
+    "route": "A",
+    "coding": "S",
     "title": "From Theft to Bomb-Making: The Ripple Effect of Unlearning in Defending Against Jailbreak Attacks",
     "authors": [
       "Zhexin Zhang",
@@ -7527,6 +7881,9 @@
   },
   {
     "id": "halimi-2022-federated",
+    "record_id": "C133",
+    "route": "A",
+    "coding": "S",
     "title": "Federated Unlearning: How to Efficiently Erase a Client in FL?",
     "authors": [
       "Anisa Halimi",
@@ -7589,6 +7946,9 @@
   },
   {
     "id": "thaker-2024-guardrail",
+    "record_id": "C134",
+    "route": "A",
+    "coding": "S",
     "title": "Guardrail Baselines for Unlearning in LLMs",
     "authors": [
       "Pratiksha Thaker",
@@ -7652,6 +8012,9 @@
   },
   {
     "id": "sun-2026-acterase",
+    "record_id": "C135",
+    "route": "A",
+    "coding": "S",
     "title": "ActErase: A Training-Free Paradigm for Precise Concept Erasure via Activation Redirection",
     "authors": [
       "Yi Sun",
@@ -7717,6 +8080,9 @@
   },
   {
     "id": "koloskova-2025-certified",
+    "record_id": "C136",
+    "route": "O",
+    "coding": "S",
     "title": "Certified Unlearning for Neural Networks",
     "authors": [
       "Anastasia Koloskova",
@@ -7780,6 +8146,9 @@
   },
   {
     "id": "golatkar-2020-forgetting",
+    "record_id": "C137",
+    "route": "B",
+    "coding": "S",
     "title": "Forgetting Outside the Box: Scrubbing Deep Networks of Information Accessible from Input-Output Observations",
     "authors": [
       "Aditya Golatkar",
@@ -7841,6 +8210,9 @@
   },
   {
     "id": "bourtoule-2019-machine",
+    "record_id": "C138",
+    "route": "A",
+    "coding": "S",
     "title": "Machine Unlearning",
     "authors": [
       "Lucas Bourtoule",
@@ -7907,6 +8279,9 @@
   },
   {
     "id": "wang-2023-kga",
+    "record_id": "C139",
+    "route": "A",
+    "coding": "S",
     "title": "KGA: A General Machine Unlearning Framework Based on Knowledge Gap Alignment",
     "authors": [
       "Lingzhi Wang",
@@ -7971,6 +8346,9 @@
   },
   {
     "id": "gupta-2021-adaptive",
+    "record_id": "C140",
+    "route": "B",
+    "coding": "S",
     "title": "Adaptive Machine Unlearning",
     "authors": [
       "Varun Gupta",
@@ -8035,6 +8413,9 @@
   },
   {
     "id": "lu-2024-mace",
+    "record_id": "C141",
+    "route": "A",
+    "coding": "S",
     "title": "MACE: Mass Concept Erasure in Diffusion Models",
     "authors": [
       "Shilin Lu",
@@ -8098,6 +8479,9 @@
   },
   {
     "id": "xu-2025-unlearning",
+    "record_id": "C142",
+    "route": "A",
+    "coding": "S",
     "title": "Unlearning Isn't Deletion: Investigating Reversibility of Machine Unlearning in LLMs",
     "authors": [
       "Xiaoyu Xu",
@@ -8164,6 +8548,9 @@
   },
   {
     "id": "yuan-2023-federated",
+    "record_id": "C143",
+    "route": "A",
+    "coding": "S",
     "title": "Federated Unlearning for On-Device Recommendation",
     "authors": [
       "Wei Yuan",
@@ -8228,6 +8615,9 @@
   },
   {
     "id": "zhang-2024-catastrophic",
+    "record_id": "C144",
+    "route": "A",
+    "coding": "S",
     "title": "Catastrophic Failure of LLM Unlearning via Quantization",
     "authors": [
       "Zhiwei Zhang",
@@ -8295,6 +8685,9 @@
   },
   {
     "id": "zhang-2024-negative",
+    "record_id": "C145",
+    "route": "A",
+    "coding": "S",
     "title": "Negative Preference Optimization: From Catastrophic Collapse to Effective Unlearning",
     "authors": [
       "Ruiqi Zhang",
@@ -8357,6 +8750,9 @@
   },
   {
     "id": "schwinn-2024-soft",
+    "record_id": "C146",
+    "route": "O",
+    "coding": "S",
     "title": "Soft Prompt Threats: Attacking Safety Alignment and Unlearning in Open-Source LLMs through the Embedding Space",
     "authors": [
       "Leo Schwinn",

@@ -11,6 +11,9 @@ One row per coded study, 132 rows.
 | Column | Meaning |
 |---|---|
 | `id` | Stable identifier, `firstauthor-year-keyword` |
+| `record_id` | Study number used in Table S1 of the supplementary material, `C001` to `C146` |
+| `route` | Selection route: `A` citation rule, `B` backward snowballing, `O` discussed in the paper |
+| `coding` | `D` coded by both coders, `S` coded by one coder |
 | `title` | Title of the study |
 | `authors` | Authors, separated by `; ` |
 | `year` | Year of the version that was coded |
